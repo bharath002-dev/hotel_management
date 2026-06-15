@@ -1,0 +1,115 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Walk-in Booking - Hotel Premium{% endblock %}
+
+{% block active_receptionist_walkin %}active{% endblock %}
+
+{% block page_title %}Walk-in Booking{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/receptionist.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card form-card bg-white p-4 p-md-5">
+            <h2 class="fw-bold mb-4 text-center text-dark" style="font-family: 'Outfit';">
+                <i class="bi bi-person-plus me-2 text-primary"></i>Walk-in Booking
+            </h2>
+            <p class="text-muted text-center mb-4">Directly book and check in a guest currently at the reception desk.</p>
+
+            <form method="POST" action="{% url 'receptionist_walkin' %}">
+                {% csrf_token %}
+
+                <!-- Guest Name -->
+                <div class="mb-3">
+                    <label for="customer_name" class="form-label fw-bold text-dark">Guest Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control rounded-end-3" id="customer_name" name="customer_name" required placeholder="e.g. John Doe">
+                    </div>
+                </div>
+
+                <!-- Guest Phone -->
+                <div class="mb-3">
+                    <label for="customer_phone" class="form-label fw-bold text-dark">Guest Phone Number</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+                        <input type="number" class="form-control rounded-end-3" id="customer_phone" name="customer_phone" required placeholder="e.g. 9876543210">
+                    </div>
+                </div>
+
+                <!-- Guest Email -->
+                <div class="mb-3">
+                    <label for="customer_email" class="form-label fw-bold text-dark">Guest Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                        <input type="email" class="form-control rounded-end-3" id="customer_email" name="customer_email" required placeholder="e.g. john@example.com">
+                    </div>
+                </div>
+
+                <!-- Room Selection -->
+                <div class="mb-3">
+                    <label for="room_id" class="form-label fw-bold text-dark">Select Room</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-door-open"></i></span>
+                        <select class="form-select rounded-end-3" id="room_id" name="room_id" required>
+                            <option value="" disabled selected>Choose a room...</option>
+                            {% for room in rooms %}
+                                <option value="{{ room.id }}">Room {{ room.room_number }} (₹{{ room.room_price }}/night)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dates -->
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="checkin_date" class="form-label fw-bold text-dark">Check-in Date & Time</label>
+                        <input type="datetime-local" class="form-control rounded-3" id="checkin_date" name="checkin_date" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="checkout_date" class="form-label fw-bold text-dark">Check-out Date & Time</label>
+                        <input type="datetime-local" class="form-control rounded-3" id="checkout_date" name="checkout_date" required>
+                    </div>
+                </div>
+
+                <!-- Advance Payment -->
+                <div class="mb-4">
+                    <label for="advance_paid" class="form-label fw-bold text-dark">Advance Payment (₹)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">₹</span>
+                        <input type="number" class="form-control rounded-end-3" id="advance_paid" name="advance_paid" value="500" min="0" required>
+                    </div>
+                    <small class="text-muted d-block mt-1">Default minimum deposit required is ₹500.</small>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm rounded-3"><i class="bi bi-check2-circle me-2"></i>Confirm Check-In</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Set default dates to today and tomorrow
+    const now = new Date();
+    const tomorrow = new Date();
+    tomorrow.setDate(now.getDate() + 1);
+
+    const formatDate = (date) => {
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const min = String(date.getMinutes()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+    }
+
+    document.getElementById('checkin_date').value = formatDate(now);
+    document.getElementById('checkout_date').value = formatDate(tomorrow);
+</script>
+{% endblock %}

@@ -1,0 +1,351 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Admin Dashboard — Hotel Premium{% endblock %}
+{% block active_dashboard %}active{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block extra_styles %}
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.activity-item {
+    display: flex; align-items: flex-start; gap: 0.9rem;
+    padding: 0.875rem 0; border-bottom: 1px solid #f8fafc;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-dot {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; flex-shrink: 0; margin-top: 1px;
+}
+.activity-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+.activity-text { font-size: 0.8125rem; color: var(--text); line-height: 1.4; }
+.activity-text strong { color: var(--navy); font-weight: 600; }
+.quick-action {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0.5rem; padding: 1rem; border-radius: var(--radius-md);
+    background: var(--bg); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.2s; text-decoration: none;
+    color: var(--text);
+}
+.quick-action:hover { border-color: var(--accent); background: var(--accent-dim); color: var(--navy); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.quick-action i { font-size: 1.4rem; color: var(--accent); }
+.quick-action span { font-size: 0.78rem; font-weight: 600; text-align: center; }
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+        <div>
+            <h1>Good day, {{ user.first_name|default:user.username }}! 👋</h1>
+            <p>Here's what's happening at Hotel Premium today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_bookings' %}" class="ap-btn ap-btn-outline">
+                <i class="bi bi-calendar-check"></i> All Bookings
+            </a>
+            <a href="{% url 'admin_rooms' %}" class="ap-btn ap-btn-primary">
+                <i class="bi bi-plus-lg"></i> Add Room
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card" style="--kpi-color: var(--accent);">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="kpi-icon" style="background: var(--accent-dim); color: var(--accent);">
+                <i class="bi bi-door-open-fill"></i>
+            </div>
+            <span class="ap-badge" style="background: #ecfdf5; color: #065f46; font-size: 0.7rem;">Active</span>
+        </div>
+        <div class="kpi-value">{{ total_rooms }}</div>
+        <div class="kpi-label">Total Rooms</div>
+        <div class="kpi-trend up"><i class="bi bi-arrow-up-short"></i>All registered rooms</div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-color: #2563eb;">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="kpi-icon" style="background: #eff6ff; color: #2563eb;">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <span class="ap-badge" style="background: #eff6ff; color: #1e40af; font-size: 0.7rem;">Live</span>
+        </div>
+        <div class="kpi-value">{{ active_guests }}</div>
+        <div class="kpi-label">Active Guests</div>
+        <div class="kpi-trend up"><i class="bi bi-arrow-up-short"></i>Currently checked-in</div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-color: var(--emerald);">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="kpi-icon" style="background: #ecfdf5; color: var(--emerald);">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+        </div>
+        <div class="kpi-value">₹{{ total_revenue|default:"0" }}</div>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-trend up"><i class="bi bi-arrow-up-short"></i>All completed stays</div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-color: var(--amber);">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="kpi-icon" style="background: #fffbeb; color: var(--amber);">
+                <i class="bi bi-clock-history"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ pending_checkins }}</div>
+        <div class="kpi-label">Pending Check-ins</div>
+        <div class="kpi-trend" style="color: var(--amber);"><i class="bi bi-exclamation-circle me-1"></i>Awaiting today</div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-color: #8b5cf6;">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="kpi-icon" style="background: #f5f3ff; color: #7c3aed;">
+                <i class="bi bi-percent"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ occupancy_rate }}%</div>
+        <div class="kpi-label">Occupancy Rate</div>
+        <div class="kpi-trend up"><i class="bi bi-graph-up-arrow me-1"></i>Current capacity</div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-color: var(--rose);">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="kpi-icon" style="background: #fff1f2; color: var(--rose);">
+                <i class="bi bi-box-arrow-left"></i>
+            </div>
+        </div>
+        <div class="kpi-value">{{ pending_checkouts }}</div>
+        <div class="kpi-label">Pending Check-outs</div>
+        <div class="kpi-trend down"><i class="bi bi-arrow-down-short"></i>Due today</div>
+    </div>
+</div>
+
+<!-- Charts + Activity Row -->
+<div class="row g-4 mb-4">
+    <!-- Revenue Chart -->
+    <div class="col-lg-8">
+        <div class="ap-card h-100">
+            <div class="ap-card-header">
+                <div class="ap-card-title">
+                    <i class="bi bi-bar-chart-fill"></i>
+                    Revenue & Bookings — Last 6 Months
+                </div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">Updated now</span>
+            </div>
+            <div class="ap-card-body">
+                <div style="height: 280px; position: relative;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Occupancy Doughnut -->
+    <div class="col-lg-4">
+        <div class="ap-card h-100">
+            <div class="ap-card-header">
+                <div class="ap-card-title">
+                    <i class="bi bi-pie-chart-fill"></i>Room Status
+                </div>
+            </div>
+            <div class="ap-card-body d-flex flex-column align-items-center">
+                <div style="height: 200px; width: 200px; position: relative; margin-bottom: 1rem;">
+                    <canvas id="occupancyChart"></canvas>
+                    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                        <div style="font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; color: var(--navy); line-height: 1;">{{ occupancy_rate }}%</div>
+                        <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Occupied</div>
+                    </div>
+                </div>
+                <div class="w-100">
+                    <div class="d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #f8fafc; font-size: 0.8125rem;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 10px; height: 10px; border-radius: 2px; background: var(--emerald);"></div>
+                            <span>Available</span>
+                        </div>
+                        <strong>{{ available_rooms }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid #f8fafc; font-size: 0.8125rem;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 10px; height: 10px; border-radius: 2px; background: #3b82f6;"></div>
+                            <span>Occupied</span>
+                        </div>
+                        <strong>{{ active_guests }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2 font-size: 0.8125rem;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 10px; height: 10px; border-radius: 2px; background: #f59e0b;"></div>
+                            <span>Reserved</span>
+                        </div>
+                        <strong>{{ pending_checkins }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions + Recent Activity -->
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="ap-card">
+            <div class="ap-card-header">
+                <div class="ap-card-title"><i class="bi bi-lightning-charge-fill"></i>Quick Actions</div>
+            </div>
+            <div class="ap-card-body">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{% url 'admin_bookings' %}" class="quick-action">
+                            <i class="bi bi-calendar-check-fill"></i>
+                            <span>All Bookings</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin_rooms' %}" class="quick-action">
+                            <i class="bi bi-door-open-fill"></i>
+                            <span>Add Room</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin_users' %}" class="quick-action">
+                            <i class="bi bi-person-badge-fill"></i>
+                            <span>Add Staff</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin_reports' %}" class="quick-action">
+                            <i class="bi bi-file-bar-graph-fill"></i>
+                            <span>View Reports</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-8">
+        <div class="ap-card">
+            <div class="ap-card-header">
+                <div class="ap-card-title"><i class="bi bi-activity"></i>Recent Bookings</div>
+                <a href="{% url 'admin_bookings' %}" class="ap-btn ap-btn-outline ap-btn-sm">View All</a>
+            </div>
+            <div class="ap-card-body p-0">
+                <div class="table-responsive">
+                    <table class="ap-table table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Room</th>
+                                <th>Check-in</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 600; font-size: 0.875rem; color: var(--navy);">{{ booking.customer_name }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ booking.customer_email }}</div>
+                                </td>
+                                <td>
+                                    <span style="font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.6rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--navy);">
+                                        RM {{ booking.room.room_number }}
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.8rem; color: var(--text-muted);">{{ booking.check_in_date|date:"M d, Y" }}</td>
+                                <td><span class="status-chip chip-{{ booking.status }}">{{ booking.status }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4" style="color: var(--text-muted); font-size: 0.875rem;">
+                                    <i class="bi bi-calendar-x d-block fs-3 mb-2 opacity-50"></i>
+                                    No recent bookings
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Revenue + Bookings Chart
+    const rCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(rCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [
+                {
+                    label: 'Revenue (₹)',
+                    data: {{ chart_revenue|safe }},
+                    backgroundColor: 'rgba(255, 141, 161, 0.8)',
+                    borderColor: '#FF8DA1',
+                    borderRadius: 6,
+                    borderWidth: 0,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Bookings',
+                    data: {{ chart_bookings|safe }},
+                    type: 'line',
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59,130,246,0.08)',
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    pointBackgroundColor: '#3b82f6',
+                    pointRadius: 4,
+                    fill: true,
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { font: { family: 'Inter', weight: '600' }, usePointStyle: true, pointStyleWidth: 10, boxHeight: 8 } }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } },
+                y: { position: 'left', grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 11 }, callback: v => '₹' + v.toLocaleString('en-IN') } },
+                y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+            }
+        }
+    });
+
+    // Occupancy Doughnut
+    const oCtx = document.getElementById('occupancyChart').getContext('2d');
+    const available = {{ available_rooms|default:0 }};
+    const occupied = {{ active_guests|default:0 }};
+    const reserved = {{ pending_checkins|default:0 }};
+    new Chart(oCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Available', 'Occupied', 'Reserved'],
+            datasets: [{
+                data: [available, occupied, reserved],
+                backgroundColor: ['#059669', '#3b82f6', '#f59e0b'],
+                borderWidth: 0,
+                hoverBorderWidth: 3,
+                hoverBorderColor: '#fff',
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}` } } }
+        }
+    });
+</script>
+{% endblock %}

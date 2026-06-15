@@ -1,0 +1,306 @@
+{% extends "customer/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Dashboard — Hotel Premium{% endblock %}
+
+{% block db_extra_styles %}
+/* Hero Welcome styling */
+.premium-hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 20px;
+    padding: 2.5rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+}
+.premium-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+.membership-badge {
+    background: rgba(212, 175, 55, 0.15);
+    color: #D4AF37;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 0.35rem 1rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* KPI Cards */
+.kpi-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    border-color: rgba(212, 175, 55, 0.25);
+}
+.kpi-icon-container {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem; flex-shrink: 0;
+}
+.kpi-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.75rem; font-weight: 700;
+    color: #0F172A; line-height: 1.1;
+}
+.kpi-lbl {
+    font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.75px;
+    color: #64748B; margin-top: 0.15rem;
+}
+
+/* Section Header */
+.section-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem; font-weight: 700;
+    color: #0F172A; margin-bottom: 1.25rem;
+}
+
+/* Room Cards */
+.room-card-premium {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    transition: all 0.3s ease;
+}
+.room-card-premium:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    border-color: rgba(212, 175, 55, 0.2);
+}
+.room-card-img-wrap {
+    height: 180px; overflow: hidden; position: relative;
+}
+.room-card-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.room-card-premium:hover .room-card-img-wrap img {
+    transform: scale(1.05);
+}
+.rating-pill {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff; backdrop-filter: blur(4px);
+    padding: 0.25rem 0.65rem; border-radius: 50px;
+    font-size: 0.75rem; font-weight: 600;
+    display: flex; align-items: center; gap: 0.25rem;
+}
+
+/* Booking Cards */
+.booking-card-premium {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+}
+.booking-card-premium:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    border-color: rgba(212, 175, 55, 0.15);
+}
+{% endblock %}
+
+{% block db_content %}
+<!-- Welcome Hero -->
+<div class="premium-hero mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-md-8">
+            <div class="membership-badge mb-3">
+                <i class="bi bi-award-fill"></i> Gold Elite Member
+            </div>
+            <h1 class="fw-bold mb-2" style="font-family: 'Playfair Display', serif;">Welcome Back, {{ user.first_name|default:user.username }}</h1>
+            <p class="mb-0 text-white-50 small" style="max-width: 480px;">Manage your reservations, view saved suites, and explore exclusive member-only offers for your next gateway.</p>
+        </div>
+        <div class="col-md-4 text-md-end text-start">
+            <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-md">
+                Book Your Next Stay <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Stats Grid -->
+<div class="row g-3 mb-5">
+    <div class="col">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <div class="kpi-icon-container" style="background: rgba(15, 23, 42, 0.05); color: #0F172A;">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+            <div>
+                <div class="kpi-lbl">Total Bookings</div>
+                <div class="kpi-val">{{ total_bookings }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <div class="kpi-icon-container" style="background: rgba(212, 175, 55, 0.1); color: #D4AF37;">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div>
+                <div class="kpi-lbl">Active stays</div>
+                <div class="kpi-val">{{ active_bookings }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <div class="kpi-icon-container" style="background: rgba(16, 185, 129, 0.1); color: #10B981;">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <div class="kpi-lbl">Completed</div>
+                <div class="kpi-val">{{ completed_bookings }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <div class="kpi-icon-container" style="background: rgba(239, 68, 68, 0.1); color: #EF4444;">
+                <i class="bi bi-heart"></i>
+            </div>
+            <div>
+                <div class="kpi-lbl">Wishlist</div>
+                <div class="kpi-val">{{ wishlist_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kpi-card d-flex align-items-center gap-3">
+            <div class="kpi-icon-container" style="background: rgba(59, 130, 246, 0.1); color: #3B82F6;">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div>
+                <div class="kpi-lbl">Reward Points</div>
+                <div class="kpi-val">{{ reward_points }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Recommended Rooms Grid -->
+    <div class="col-12">
+        <h3 class="section-headline"><i class="bi bi-stars me-2 text-warning"></i>Recommended Rooms for You</h3>
+        <div class="row g-3">
+            {% for room in recommended_rooms %}
+            <div class="col-md-4">
+                <div class="room-card-premium">
+                    <div class="room-card-img-wrap">
+                        {% if room.room_image %}
+                            <img src="{{ room.room_image.url }}" alt="Premium Suite">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background: #0F172A;">
+                                <i class="bi bi-image text-white-50 fs-3"></i>
+                            </div>
+                        {% endif %}
+                        <div class="rating-pill">
+                            <i class="bi bi-star-fill text-warning"></i> 4.9 <span class="text-white-50">(32)</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h5 class="fw-bold mb-1 text-dark" style="font-family: 'Playfair Display', serif;">Premium Suite</h5>
+                        <p class="text-muted small mb-3 text-truncate">{{ room.room_description }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <div>
+                                <span class="fw-bold text-dark fs-5">₹{{ room.room_price }}</span>
+                                <span class="text-muted small">/ night</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'room_detail' room.id %}" class="btn hp-btn hp-btn-gold hp-btn-sm">
+                                    Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-muted text-center py-4">No recommendations available at this time.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Booking Activity Cards -->
+    <div class="col-12">
+        <h3 class="section-headline"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Booking Activity</h3>
+        <div class="row g-3">
+            {% for booking in recent_bookings %}
+            <div class="col-md-6 col-lg-4">
+                <div class="booking-card-premium">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted small fw-bold uppercase">Booking #{{ booking.id }}</span>
+                            <h5 class="fw-bold mb-0 mt-0.5 text-dark" style="font-family: 'Playfair Display', serif;">Room {{ booking.room.room_number }}</h5>
+                        </div>
+                        {% if booking.status == 'Reserved' %}
+                            <span class="status-chip status-Reserved">Reserved</span>
+                        {% elif booking.status == 'Allocated' %}
+                            <span class="status-chip status-Allocated">Checked In</span>
+                        {% elif booking.status == 'Completed' %}
+                            <span class="status-chip status-Completed">Completed</span>
+                        {% else %}
+                            <span class="status-chip status-Cancelled">Cancelled</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="text-muted small mb-3">
+                        <div class="d-flex align-items-center gap-1.5 mb-1">
+                            <i class="bi bi-calendar-check text-success"></i> <strong>In:</strong> {{ booking.check_in_date|date:"d M Y" }}
+                        </div>
+                        <div class="d-flex align-items-center gap-1.5">
+                            <i class="bi bi-calendar-x text-danger"></i> <strong>Out:</strong> {{ booking.check_out_date|date:"d M Y" }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="fw-bold text-dark">₹{{ booking.paid_amount }}</span>
+                        <a href="{% url 'my_bookings' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3 py-1" style="font-size: 0.75rem; font-weight: 600;">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5 bg-white border rounded-3" style="border-radius: 20px;">
+                    <div style="font-size: 2.5rem; color: #cbd5e1;" class="mb-2">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark">No Bookings Found</h6>
+                    <p class="text-muted small">You haven't made any bookings yet.</p>
+                    <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-sm mt-2">Book a Room</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

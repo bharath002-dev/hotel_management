@@ -1,0 +1,206 @@
+{% extends "customer/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Personal Information — Hotel Premium{% endblock %}
+
+{% block db_extra_styles %}
+.profile-card-premium {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 24px;
+    padding: 2.25rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+}
+.profile-avatar-giant {
+    width: 96px; height: 96px;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #D4AF37;
+    border: 3px solid rgba(212, 175, 55, 0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; font-family: 'Playfair Display', serif;
+    font-weight: 700; margin: 0 auto 1.25rem;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+}
+.info-field-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 1.5rem;
+    height: 100%;
+}
+.field-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    color: #64748B;
+    margin-bottom: 0.4rem;
+}
+.field-value {
+    font-weight: 600;
+    color: #0F172A;
+    font-size: 0.95rem;
+}
+{% endblock %}
+
+{% block db_content %}
+<div class="mb-4">
+    <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; color: #0F172A;">Personal Profile</h2>
+    <p class="text-muted small">Manage your contact details, verify account membership status, and update your security settings.</p>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Card Left -->
+    <div class="col-lg-4">
+        <div class="profile-card-premium text-center">
+            <div class="profile-avatar-giant">
+                {{ user.first_name.0|default:user.username.0|upper }}
+            </div>
+            <h4 class="fw-bold mb-1 text-dark" style="font-family: 'Playfair Display', serif;">{{ user.first_name|default:user.username }}</h4>
+            <p class="text-muted small mb-3">{{ user.email }}</p>
+            <div class="d-flex justify-content-center mb-4">
+                <span class="badge" style="background: rgba(212, 175, 55, 0.12); color: #D4AF37; border: 1px solid rgba(212, 175, 55, 0.25); font-size: 0.75rem; padding: 0.35rem 0.85rem; font-weight: 700; border-radius: 50px;">
+                    Gold Elite Member
+                </span>
+            </div>
+            <div class="pt-3 border-top text-start">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Member since</span>
+                    <span class="fw-bold small text-dark">{{ user.date_joined|date:"M Y" }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted small">Status</span>
+                    <span class="text-success fw-bold small"><i class="bi bi-check-circle-fill me-1"></i>Verified</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal & Contact Info Fields Right -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 24px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0" style="font-family: 'Playfair Display', serif; color: #0F172A;">Personal & Contact Details</h5>
+                <button class="btn btn-outline-dark btn-sm rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#editProfileForm" style="font-weight: 600;">
+                    <i class="bi bi-pencil me-1"></i> Edit Profile
+                </button>
+            </div>
+
+            <!-- Profile Info Display -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="info-field-card">
+                        <div class="field-title">Full Name</div>
+                        <div class="field-value">{{ user.first_name|default:user.username }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="info-field-card">
+                        <div class="field-title">Email Address</div>
+                        <div class="field-value">{{ user.email }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="info-field-card">
+                        <div class="field-title">Phone Number</div>
+                        <div class="field-value">{{ user.userprofile.phone_number|default:"+91 9876543210 (Mocked)" }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="info-field-card">
+                        <div class="field-title">Primary Address</div>
+                        <div class="field-value">123 Luxury Avenue, Metropolis, India (Mocked)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapse Edit Form -->
+            <div class="collapse" id="editProfileForm">
+                <div class="p-4 bg-light rounded-4 mb-4 border">
+                    <h6 class="fw-bold mb-3 text-dark" style="font-family: 'Playfair Display', serif;">Edit Profile Information</h6>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_profile">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="hp-form-label">Full Name</label>
+                                <input type="text" name="name" class="hp-form-control" value="{{ user.first_name|default:user.username }}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="hp-form-label">Phone Number</label>
+                                <input type="text" name="phone" class="hp-form-control" value="{{ user.userprofile.phone_number|default:'' }}" placeholder="10-digit number">
+                            </div>
+                            <div class="col-12">
+                                <label class="hp-form-label">Primary Address</label>
+                                <input type="text" name="address" class="hp-form-control" value="123 Luxury Avenue, Metropolis, India" placeholder="Address line">
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn hp-btn hp-btn-gold hp-btn-sm">
+                                    <i class="bi bi-save me-1"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Password Update Form Section -->
+            <hr class="my-4">
+            <h5 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: #0F172A;">Account Security</h5>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="hp-form-label">New Password</label>
+                        <div style="position: relative;">
+                            <input type="password" name="password" id="newPw" class="hp-form-control" placeholder="Enter new password" required>
+                            <button type="button" onclick="togglePw('newPw', this)" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem;">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="hp-form-label">Confirm New Password</label>
+                        <div style="position: relative;">
+                            <input type="password" name="confirm_password" id="confirmPw" class="hp-form-control" placeholder="Confirm new password" required>
+                            <button type="button" onclick="togglePw('confirmPw', this)" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1rem;">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div id="pwMatchWarning" style="font-size: 0.75rem; color: #e11d48; margin-top: 0.3rem; display: none;">
+                            <i class="bi bi-exclamation-circle me-1"></i>Passwords do not match
+                        </div>
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn hp-btn hp-btn-sm" style="background: #fff1f2; color: var(--hp-rose); border: 1px solid #fecdd3; font-weight: 700;">
+                            <i class="bi bi-shield-lock me-1"></i> Update Password
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block db_extra_scripts %}
+<script>
+function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    icon.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+const pw = document.getElementById('newPw');
+const confirmPw = document.getElementById('confirmPw');
+const matchWarn = document.getElementById('pwMatchWarning');
+if (confirmPw && pw) {
+    confirmPw.addEventListener('input', function() {
+        matchWarn.style.display = (this.value && this.value !== pw.value) ? 'block' : 'none';
+    });
+}
+</script>
+{% endblock %}

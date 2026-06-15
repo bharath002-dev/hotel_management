@@ -1,0 +1,879 @@
+{% extends "customer/base.html" %}
+{% load static %}
+
+{% block title %}Hotel Premium — Luxury Stays & World-Class Hospitality{% endblock %}
+
+{% block extra_styles %}
+/* ─── Home Page Specific ─── */
+.hero-section {
+    min-height: calc(100vh - 72px);
+    background: linear-gradient(160deg, #0f0c29 0%, #1a1a2e 40%, #16213e 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+.hero-bg-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(ellipse 60% 50% at 70% 50%, rgba(201,168,76,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 80%, rgba(37,99,235,0.06) 0%, transparent 70%);
+    pointer-events: none;
+}
+.hero-floating-card {
+    position: absolute;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 9999px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--hp-accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 1.5rem;
+}
+.hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+}
+.hero-title .accent { color: var(--hp-accent); }
+.hero-subtitle {
+    font-size: 1.0625rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 500px;
+    line-height: 1.75;
+    margin-bottom: 2.5rem;
+}
+.hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+.hero-stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+}
+.hero-stat-label {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 0.25rem;
+}
+/* Search Bar */
+.search-bar-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    margin-top: 3rem;
+    border: 1px solid rgba(201,168,76,0.15);
+}
+.search-bar-card .search-divider {
+    width: 1px;
+    height: 40px;
+    background: #e2e8f0;
+    flex-shrink: 0;
+}
+.search-input-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.search-input-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    margin-bottom: 0.2rem;
+}
+.search-input-val {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #1e293b;
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    padding: 0;
+}
+.search-input-val::placeholder { color: #94a3b8; font-weight: 400; }
+/* Feature Strip */
+.feature-strip {
+    background: #fff;
+    border-bottom: 1px solid #f1f5f9;
+}
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 0;
+}
+.feature-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+/* Rooms Section */
+.room-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+    box-shadow: var(--hp-shadow-sm);
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+.room-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--hp-shadow-lg);
+    border-color: rgba(201,168,76,0.2);
+    color: inherit;
+}
+.room-img-wrapper {
+    position: relative;
+    overflow: hidden;
+    height: 240px;
+}
+.room-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.room-card:hover .room-img-wrapper img {
+    transform: scale(1.07);
+}
+.room-number-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(26,26,46,0.85);
+    backdrop-filter: blur(10px);
+    color: var(--hp-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(201,168,76,0.3);
+    letter-spacing: 0.5px;
+}
+.room-wishlist-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.room-wishlist-btn:hover { color: var(--hp-rose); background: #fff; }
+.room-card-body { padding: 1.25rem 1.5rem 1.5rem; }
+.room-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--hp-navy);
+}
+.room-price small {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: #94a3b8;
+}
+/* Testimonials */
+.testimonial-card {
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--hp-shadow-sm);
+    height: 100%;
+    transition: all 0.3s ease;
+}
+.testimonial-card:hover {
+    box-shadow: var(--hp-shadow-md);
+    transform: translateY(-3px);
+}
+.stars { color: #f59e0b; letter-spacing: 2px; }
+.reviewer-avatar {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--hp-accent), var(--hp-accent-light));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--hp-navy);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+/* FAQ */
+.faq-item {
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: var(--hp-radius-md);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+.faq-item:hover { border-color: rgba(201,168,76,0.3); }
+.faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.1rem 1.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--hp-navy);
+    font-size: 0.9375rem;
+    gap: 1rem;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+}
+.faq-icon {
+    width: 28px;
+    height: 28px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    color: var(--hp-accent);
+}
+.faq-answer {
+    padding: 0 1.5rem 1.1rem;
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+/* Empty State */
+.empty-state { text-align: center; padding: 4rem 2rem; }
+.empty-state-icon {
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: #cbd5e1;
+    margin: 0 auto 1rem;
+}
+/* CTA Section */
+.cta-section {
+    background: linear-gradient(135deg, var(--hp-navy) 0%, #0d1117 100%);
+    position: relative;
+    overflow: hidden;
+}
+.cta-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    pointer-events: none;
+}
+@media (max-width: 767.98px) {
+    .search-bar-card {
+        padding: 1.25rem 1.5rem;
+        margin-top: 2rem;
+    }
+    .search-bar-card .d-flex {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 1.25rem !important;
+    }
+    .search-input-group {
+        width: 100%;
+        max-width: none !important;
+        border-bottom: 1.5px solid #e2e8f0;
+        padding-bottom: 0.75rem;
+    }
+    .search-input-group:last-of-type {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .search-input-val {
+        padding: 0.25rem 0;
+        font-size: 1rem;
+    }
+    .search-bar-card a.btn {
+        width: 100%;
+        padding: 0.85rem;
+        margin-top: 0.5rem;
+        justify-content: center;
+    }
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- ══════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════ -->
+<section class="hero-section">
+    <div class="hero-bg-pattern"></div>
+
+    <!-- Floating decorative cards -->
+    <div class="hero-floating-card d-none d-xl-block" style="top: 15%; right: 8%; animation-delay: 0s;">
+        <div class="d-flex align-items-center gap-2">
+            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                <i class="bi bi-check-lg text-white"></i>
+            </div>
+            <div>
+                <div style="font-size: 0.7rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px;">New Booking</div>
+                <div style="font-size: 0.875rem; color: #fff; font-weight: 600;">Premium Suite — Reserved</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-floating-card d-none d-xl-block" style="bottom: 20%; right: 5%; animation-delay: 2s;">
+        <div style="font-size: 0.7rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.4rem;">Occupancy Rate</div>
+        <div style="font-size: 1.5rem; color: var(--hp-accent); font-weight: 700; font-family: 'Playfair Display', serif;">94.2%</div>
+        <div style="font-size: 0.75rem; color: #10b981; margin-top: 0.2rem;"><i class="bi bi-arrow-up"></i> +3.1% this week</div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row align-items-center min-vh-content">
+            <div class="col-lg-7 col-xl-6">
+                <div class="animate-fade-up">
+                    <div class="hero-badge">
+                        <i class="bi bi-stars"></i>
+                        5-Star Luxury Experience
+                    </div>
+
+                    <h1 class="hero-title">
+                        Your Dream Stay<br>
+                        Starts <span class="accent">Here</span>
+                    </h1>
+
+                    <p class="hero-subtitle">
+                        Immerse yourself in world-class hospitality. Premium suites, impeccable service, and unforgettable moments — all in one place.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-lg">
+                            <i class="bi bi-calendar-check"></i>
+                            Book Your Suite
+                        </a>
+                        <a href="{% url 'about_us' %}" class="btn hp-btn hp-btn-lg" style="color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2);">
+                            <i class="bi bi-play-circle"></i>
+                            Learn More
+                        </a>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div>
+                            <div class="hero-stat-value">{{ rooms|length }}+</div>
+                            <div class="hero-stat-label">Premium Rooms</div>
+                        </div>
+                        <div>
+                            <div class="hero-stat-value">500+</div>
+                            <div class="hero-stat-label">Happy Guests</div>
+                        </div>
+                        <div>
+                            <div class="hero-stat-value">4.9★</div>
+                            <div class="hero-stat-label">Average Rating</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="row animate-fade-up animate-delay-2">
+            <div class="col-lg-10">
+                <div class="search-bar-card">
+                    <div class="d-flex align-items-center gap-3 flex-wrap flex-md-nowrap">
+                        <div class="search-input-group">
+                            <label class="search-input-label"><i class="bi bi-calendar3 me-1"></i>Check-in</label>
+                            <input type="date" class="search-input-val" id="heroCheckin" placeholder="Select date">
+                        </div>
+                        <div class="search-divider d-none d-md-block"></div>
+                        <div class="search-input-group">
+                            <label class="search-input-label"><i class="bi bi-calendar3 me-1"></i>Check-out</label>
+                            <input type="date" class="search-input-val" id="heroCheckout" placeholder="Select date">
+                        </div>
+                        <div class="search-divider d-none d-md-block"></div>
+                        <div class="search-input-group" style="max-width: 140px;">
+                            <label class="search-input-label"><i class="bi bi-people me-1"></i>Guests</label>
+                            <select class="search-input-val hp-select" style="appearance: none; cursor: pointer;">
+                                <option>1 Guest</option>
+                                <option>2 Guests</option>
+                                <option>3 Guests</option>
+                                <option>4+ Guests</option>
+                            </select>
+                        </div>
+                        <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-md flex-shrink-0" style="min-width: 130px; justify-content: center;">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FEATURE STRIP
+══════════════════════════════════════ -->
+<section class="feature-strip">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-6 col-md-3 border-end">
+                <div class="feature-item px-3">
+                    <div class="feature-icon" style="background: rgba(201,168,76,0.1); color: var(--hp-accent);">
+                        <i class="bi bi-wifi"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.875rem; color: #1e293b;">Free Wi-Fi</div>
+                        <div style="font-size: 0.75rem; color: #94a3b8;">High-speed 1Gbps</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 border-end">
+                <div class="feature-item px-3">
+                    <div class="feature-icon" style="background: rgba(5,150,105,0.1); color: #059669;">
+                        <i class="bi bi-cup-hot"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.875rem; color: #1e293b;">Fine Dining</div>
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Rooftop restaurant</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 border-end">
+                <div class="feature-item px-3">
+                    <div class="feature-icon" style="background: rgba(37,99,235,0.1); color: #2563eb;">
+                        <i class="bi bi-droplet"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.875rem; color: #1e293b;">Infinity Pool</div>
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Open 6am – 10pm</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="feature-item px-3">
+                    <div class="feature-icon" style="background: rgba(225,29,72,0.1); color: #e11d48;">
+                        <i class="bi bi-heart-pulse"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.875rem; color: #1e293b;">Luxury Spa</div>
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Full wellness center</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FEATURED ROOMS SECTION
+══════════════════════════════════════ -->
+<section id="offers" style="padding: 5rem 0; background: var(--hp-bg);">
+    <div class="container">
+        <!-- Section Header -->
+        <div class="text-center mb-5">
+            <div class="section-label">Our Accommodations</div>
+            <h2 class="section-title mt-2">Premium Rooms & Suites</h2>
+            <p class="section-subtitle mx-auto mt-3">
+                Every room is a masterpiece of comfort. From cozy deluxe rooms to sprawling penthouse suites, experience stays that redefine luxury.
+            </p>
+        </div>
+
+        {% if rooms %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            {% for room in rooms %}
+            <div class="col animate-fade-up" style="animation-delay: {{ forloop.counter0 }}00ms;">
+                <a href="{% url 'room_detail' room.id %}" class="room-card">
+                    <div class="room-img-wrapper">
+                        {% if room.room_image %}
+                            <img src="{{ room.room_image.url }}" alt="Premium Suite" loading="lazy">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #1a1a2e, #16213e);">
+                                <i class="bi bi-image text-white-50 fs-1"></i>
+                            </div>
+                        {% endif %}
+                        <button class="room-wishlist-btn" onclick="event.preventDefault(); this.classList.toggle('active'); this.style.color = this.classList.contains('active') ? '#e11d48' : '#94a3b8';">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="room-card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0" style="color: var(--hp-navy); font-size: 1rem;">Premium Suite</h5>
+                            <div class="stars" style="font-size: 0.75rem;">★★★★★</div>
+                        </div>
+
+                        <p class="text-muted mb-3" style="font-size: 0.8125rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                            {{ room.room_description }}
+                        </p>
+
+                        <!-- Features -->
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            {% for feat in room.room_feature.all|slice:":3" %}
+                            <span class="hp-badge hp-badge-gray" style="font-size: 0.7rem; text-transform: capitalize; font-weight: 500; letter-spacing: 0;">
+                                {{ feat.feature_name }}
+                            </span>
+                            {% endfor %}
+                            {% if room.room_feature.count > 3 %}
+                            <span class="hp-badge hp-badge-gray" style="font-size: 0.7rem; font-weight: 500;">+{{ room.room_feature.count|add:"-3" }} more</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-3" style="border-top: 1px solid #f1f5f9;">
+                            <div>
+                                <span class="room-price">₹{{ room.room_price }}</span>
+                                <small>/night</small>
+                            </div>
+                            <span class="btn hp-btn hp-btn-outline-gold hp-btn-sm">
+                                View Suite <i class="bi bi-arrow-right ms-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-dark hp-btn-md">
+                <i class="bi bi-grid-3x3-gap me-1"></i>
+                View All Rooms
+            </a>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-door-open"></i></div>
+            <h4 style="color: var(--hp-navy);">No Rooms Available</h4>
+            <p class="text-muted">Our rooms are being prepared. Please check back soon.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     HOTEL FACILITIES
+══════════════════════════════════════ -->
+<section style="padding: 5rem 0; background: var(--hp-navy); position: relative; overflow: hidden;">
+    <div style="position: absolute; inset: 0; background-image: radial-gradient(ellipse 50% 80% at 80% 50%, rgba(201,168,76,0.06) 0%, transparent 70%); pointer-events: none;"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-5">
+                <div class="section-label">World-Class Facilities</div>
+                <h2 class="section-title mt-2" style="color: #fff;">Everything You Need for a Perfect Stay</h2>
+                <p class="mt-3 mb-4" style="color: rgba(255,255,255,0.55); font-size: 0.9375rem; line-height: 1.7;">
+                    We've thought of every detail so you don't have to. From morning to midnight, our facilities are designed around your comfort and enjoyment.
+                </p>
+                <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-md">
+                    Explore Rooms <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="col-lg-7">
+                <div class="row g-3">
+
+                    <div class="col-sm-6">
+                        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; transition: all 0.3s;" onmouseenter="this.style.background='rgba(201,168,76,0.08)'; this.style.borderColor='rgba(201,168,76,0.2)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                            <div style="font-size: 1.5rem; color: var(--hp-accent); margin-bottom: 0.75rem;"><i class="bi bi-droplet"></i></div>
+                            <div style="color: #fff; font-weight: 600; margin-bottom: 0.25rem;">Infinity Pool</div>
+                            <div style="color: rgba(255,255,255,0.45); font-size: 0.8125rem;">Heated outdoor pool with panoramic views</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; transition: all 0.3s;" onmouseenter="this.style.background='rgba(201,168,76,0.08)'; this.style.borderColor='rgba(201,168,76,0.2)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                            <div style="font-size: 1.5rem; color: var(--hp-accent); margin-bottom: 0.75rem;"><i class="bi bi-activity"></i></div>
+                            <div style="color: #fff; font-weight: 600; margin-bottom: 0.25rem;">Fitness Center</div>
+                            <div style="color: rgba(255,255,255,0.45); font-size: 0.8125rem;">State-of-the-art gym equipment</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; transition: all 0.3s;" onmouseenter="this.style.background='rgba(201,168,76,0.08)'; this.style.borderColor='rgba(201,168,76,0.2)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                            <div style="font-size: 1.5rem; color: var(--hp-accent); margin-bottom: 0.75rem;"><i class="bi bi-heart-pulse"></i></div>
+                            <div style="color: #fff; font-weight: 600; margin-bottom: 0.25rem;">Wellness Spa</div>
+                            <div style="color: rgba(255,255,255,0.45); font-size: 0.8125rem;">Full treatments & luxury massages</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; transition: all 0.3s;" onmouseenter="this.style.background='rgba(201,168,76,0.08)'; this.style.borderColor='rgba(201,168,76,0.2)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                            <div style="font-size: 1.5rem; color: var(--hp-accent); margin-bottom: 0.75rem;"><i class="bi bi-cup-hot"></i></div>
+                            <div style="color: #fff; font-weight: 600; margin-bottom: 0.25rem;">Fine Dining</div>
+                            <div style="color: rgba(255,255,255,0.45); font-size: 0.8125rem;">Award-winning rooftop restaurant</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; transition: all 0.3s;" onmouseenter="this.style.background='rgba(201,168,76,0.08)'; this.style.borderColor='rgba(201,168,76,0.2)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                            <div style="font-size: 1.5rem; color: var(--hp-accent); margin-bottom: 0.75rem;"><i class="bi bi-wifi"></i></div>
+                            <div style="color: #fff; font-weight: 600; margin-bottom: 0.25rem;">Free Wi-Fi</div>
+                            <div style="color: rgba(255,255,255,0.45); font-size: 0.8125rem;">1Gbps high-speed throughout</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.5rem; transition: all 0.3s;" onmouseenter="this.style.background='rgba(201,168,76,0.08)'; this.style.borderColor='rgba(201,168,76,0.2)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'">
+                            <div style="font-size: 1.5rem; color: var(--hp-accent); margin-bottom: 0.75rem;"><i class="bi bi-person-badge"></i></div>
+                            <div style="color: #fff; font-weight: 600; margin-bottom: 0.25rem;">24/7 Concierge</div>
+                            <div style="color: rgba(255,255,255,0.45); font-size: 0.8125rem;">Always here to serve you</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════ -->
+<section style="padding: 5rem 0; background: #fff;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-label">Guest Stories</div>
+            <h2 class="section-title mt-2">What Our Guests Say</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars mb-3">★★★★★</div>
+                    <p style="color: #475569; font-size: 0.9375rem; line-height: 1.7; font-style: italic; margin-bottom: 1.25rem;">
+                        "An extraordinary experience from check-in to check-out. The suite was immaculate, the staff incredibly attentive. We'll definitely be back!"
+                    </p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="reviewer-avatar">A</div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.875rem; color: var(--hp-navy);">Ananya Sharma</div>
+                            <div style="font-size: 0.75rem; color: #94a3b8;">Mumbai, India</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card" style="border-color: rgba(201,168,76,0.2); background: linear-gradient(135deg, #fffef7, #fff);">
+                    <div class="stars mb-3">★★★★★</div>
+                    <p style="color: #475569; font-size: 0.9375rem; line-height: 1.7; font-style: italic; margin-bottom: 1.25rem;">
+                        "The rooftop pool and spa were absolutely divine. Booking through the platform was seamless and the digital key system is brilliant!"
+                    </p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="reviewer-avatar">R</div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.875rem; color: var(--hp-navy);">Rahul Mehta</div>
+                            <div style="font-size: 0.75rem; color: #94a3b8;">Bangalore, India</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <div class="stars mb-3">★★★★★</div>
+                    <p style="color: #475569; font-size: 0.9375rem; line-height: 1.7; font-style: italic; margin-bottom: 1.25rem;">
+                        "Perfect for our anniversary trip. The fine dining restaurant exceeded all expectations and the concierge arranged a wonderful city tour."
+                    </p>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="reviewer-avatar">P</div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.875rem; color: var(--hp-navy);">Priya & Kiran</div>
+                            <div style="font-size: 0.75rem; color: #94a3b8;">Chennai, India</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     FAQ SECTION
+══════════════════════════════════════ -->
+<section style="padding: 5rem 0; background: var(--hp-bg);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    <div class="section-label">Got Questions?</div>
+                    <h2 class="section-title mt-2">Frequently Asked Questions</h2>
+                </div>
+
+                <div id="faqAccordion">
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">
+                            What time is check-in and check-out?
+                            <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        </button>
+                        <div class="faq-answer" style="display: none;">
+                            Standard check-in is at 12:00 PM (noon) and check-out is at 11:00 AM. Early check-in and late check-out can be arranged subject to availability. Please contact our concierge team in advance.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">
+                            Is breakfast included in the room rate?
+                            <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        </button>
+                        <div class="faq-answer" style="display: none;">
+                            Our standard room rates do not include breakfast. However, we offer a complimentary continental breakfast upgrade when booking directly through our platform. Please check individual room listings for details.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">
+                            What is the cancellation policy?
+                            <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        </button>
+                        <div class="faq-answer" style="display: none;">
+                            Cancellations made more than 48 hours before check-in receive a full refund. Cancellations within 48 hours may incur a one-night cancellation fee. No-show bookings are charged the full stay amount.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">
+                            How does the digital room access key work?
+                            <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        </button>
+                        <div class="faq-answer" style="display: none;">
+                            Upon successful ID verification and OTP confirmation at check-in, you'll receive a unique alphanumeric access key. Simply enter this code at the room keypad to unlock your room — no physical card needed!
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" onclick="toggleFaq(this)">
+                            Are pets allowed?
+                            <div class="faq-icon"><i class="bi bi-plus-lg"></i></div>
+                        </button>
+                        <div class="faq-answer" style="display: none;">
+                            We are a pet-free property to ensure the comfort of all our guests. Service animals are welcome with proper documentation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     CTA SECTION
+══════════════════════════════════════ -->
+<section class="cta-section py-5">
+    <div class="container py-4">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-7">
+                <div class="section-label" style="color: var(--hp-accent);">Ready to Experience Luxury?</div>
+                <h2 class="section-title mt-2" style="color: #fff;">Book Your Perfect Stay Today</h2>
+                <p class="mt-3 mb-4" style="color: rgba(255,255,255,0.55); font-size: 0.9375rem;">
+                    Join thousands of satisfied guests. Select your room, pick your dates, and enjoy a seamless booking experience.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-lg">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        Browse Rooms
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'signup' %}" class="btn hp-btn hp-btn-lg" style="color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2);">
+                        <i class="bi bi-person-plus me-1"></i>
+                        Create Account
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Set hero search defaults
+    const today = new Date();
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+    const fmt = d => d.toISOString().split('T')[0];
+    document.getElementById('heroCheckin').value = fmt(today);
+    document.getElementById('heroCheckout').value = fmt(tomorrow);
+
+    // FAQ accordion
+    function toggleFaq(btn) {
+        const answer = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon i');
+        const isOpen = answer.style.display !== 'none';
+
+        // Close all
+        document.querySelectorAll('.faq-answer').forEach(a => a.style.display = 'none');
+        document.querySelectorAll('.faq-icon i').forEach(i => { i.className = 'bi bi-plus-lg'; });
+        document.querySelectorAll('.faq-item').forEach(item => { item.style.borderColor = ''; });
+
+        if (!isOpen) {
+            answer.style.display = 'block';
+            icon.className = 'bi bi-dash-lg';
+            btn.closest('.faq-item').style.borderColor = 'rgba(201,168,76,0.4)';
+        }
+    }
+
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.animate-fade-up').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(24px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+</script>
+{% endblock %}

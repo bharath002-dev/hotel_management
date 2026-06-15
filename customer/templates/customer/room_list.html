@@ -1,0 +1,310 @@
+{% extends "customer/base.html" %}
+{% load static %}
+
+{% block title %}Our Rooms & Suites — Hotel Premium{% endblock %}
+
+{% block extra_styles %}
+.rooms-hero {
+    background: linear-gradient(160deg, var(--hp-navy) 0%, #16213e 100%);
+    padding: 4rem 0 5rem;
+    position: relative;
+    overflow: hidden;
+}
+.rooms-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 80% at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+}
+.filter-sidebar {
+    background: #fff;
+    border: 1px solid var(--hp-border);
+    border-radius: var(--hp-radius-lg);
+    padding: 1.5rem;
+    position: sticky;
+    top: calc(var(--navbar-h) + 1rem);
+}
+.filter-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+.filter-checkbox {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.4rem 0; cursor: pointer;
+    font-size: 0.875rem; color: #475569;
+    transition: color 0.15s;
+}
+.filter-checkbox:hover { color: var(--hp-navy); }
+.filter-checkbox input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--hp-accent);
+    cursor: pointer;
+}
+.price-range-display {
+    display: flex; justify-content: space-between;
+    font-size: 0.8125rem; font-weight: 600; color: var(--hp-navy);
+    margin-bottom: 0.5rem;
+}
+input[type="range"] {
+    width: 100%; height: 4px;
+    background: #e2e8f0; border-radius: 2px;
+    outline: none; cursor: pointer;
+    accent-color: var(--hp-accent);
+}
+.room-grid-card {
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    text-decoration: none; color: inherit; display: block;
+}
+.room-grid-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--hp-shadow-lg);
+    border-color: rgba(201,168,76,0.2);
+    color: inherit;
+}
+.room-img-wrap { position: relative; overflow: hidden; height: 220px; }
+.room-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.room-grid-card:hover .room-img-wrap img { transform: scale(1.06); }
+.room-badge-overlay {
+    position: absolute; top: 12px; left: 12px;
+    display: flex; gap: 0.5rem;
+}
+.sort-bar {
+    background: #fff;
+    border: 1px solid var(--hp-border);
+    border-radius: var(--hp-radius-md);
+    padding: 0.75rem 1.25rem;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.sort-select {
+    border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 0.4rem 2rem 0.4rem 0.75rem;
+    font-size: 0.8125rem; font-weight: 500; color: #475569;
+    background: #f8fafc; cursor: pointer; outline: none;
+    font-family: 'Inter', sans-serif;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+}
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="rooms-hero">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="text-center">
+            <span class="hp-badge hp-badge-gold mb-3">Our Accommodations</span>
+            <h1 class="section-title" style="color: #fff; font-size: clamp(2rem, 4vw, 3rem);">Premium Rooms & Suites</h1>
+            <p style="color: rgba(255,255,255,0.55); max-width: 500px; margin: 1rem auto 0; font-size: 0.9375rem;">
+                Explore our handpicked collection of luxury rooms, each designed to deliver an unforgettable experience.
+            </p>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div class="text-center mt-3">
+            <nav style="font-size: 0.8125rem; color: rgba(255,255,255,0.4);">
+                <a href="{% url 'home' %}" style="color: var(--hp-accent); text-decoration: none;">Home</a>
+                <span class="mx-2">›</span>
+                <span style="color: rgba(255,255,255,0.6);">Rooms</span>
+            </nav>
+        </div>
+    </div>
+</section>
+
+<div class="container py-5">
+    <div class="row g-4">
+
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <form method="GET" action="{% url 'room_list' %}" id="filterForm" class="filter-sidebar">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h6 class="fw-bold mb-0" style="color: var(--hp-navy);">
+                        <i class="bi bi-sliders me-2" style="color: var(--hp-accent);"></i>Filter Rooms
+                    </h6>
+                    <a href="{% url 'room_list' %}" class="btn text-decoration-none" style="font-size: 0.75rem; color: var(--hp-accent); padding: 0; font-weight: 600;">Reset All</a>
+                </div>
+
+                <!-- Search Query -->
+                <div class="mb-4">
+                    <div class="filter-section-title">Search Rooms</div>
+                    <div class="input-group" style="border: 1px solid var(--hp-border); border-radius: 8px; overflow: hidden;">
+                        <span class="input-group-text bg-light border-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control bg-light border-0 ps-0" placeholder="Room # or amenity..." value="{{ q }}" style="font-size: 0.875rem; box-shadow: none;">
+                    </div>
+                </div>
+
+                <!-- Price Range -->
+                <div class="mb-4">
+                    <div class="filter-section-title">Price per Night</div>
+                    <div class="price-range-display">
+                        <span>₹{{ price_min_bound }}</span>
+                        <span id="priceMaxDisplay">₹{% if max_price %}{{ max_price }}{% else %}{{ price_max_bound }}{% endif %}</span>
+                    </div>
+                    <input type="range" name="max_price" min="{{ price_min_bound }}" max="{{ price_max_bound }}" value="{% if max_price %}{{ max_price }}{% else %}{{ price_max_bound }}{% endif %}" id="priceRange"
+                        oninput="document.getElementById('priceMaxDisplay').textContent = '₹' + parseInt(this.value).toLocaleString('en-IN')">
+                </div>
+
+                <!-- Availability -->
+                <div class="mb-4">
+                    <div class="filter-section-title">Availability</div>
+                    <label class="filter-checkbox">
+                        <input type="checkbox" name="available" value="on" {% if avail_only == 'on' %}checked{% endif %}>
+                        Show Available Only
+                    </label>
+                </div>
+
+                <!-- Amenities / Features -->
+                <div class="mb-4">
+                    <div class="filter-section-title">Amenities</div>
+                    {% for feature in all_features %}
+                    <label class="filter-checkbox">
+                        <input type="checkbox" name="features" value="{{ feature.id }}" {% if feature.id in selected_features %}checked{% endif %}>
+                        {{ feature.feature_name }}
+                    </label>
+                    {% empty %}
+                    <span style="font-size: 0.8rem; color: #94a3b8;">No amenities defined.</span>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn w-100 hp-btn hp-btn-gold hp-btn-sm justify-content-center">
+                    <i class="bi bi-funnel me-1"></i>Apply Filters
+                </button>
+            </form>
+        </div>
+
+        <!-- Rooms Grid -->
+        <div class="col-lg-9">
+            <!-- Sort Bar -->
+            <div class="sort-bar">
+                <div style="font-size: 0.875rem; color: #64748b;">
+                    <strong style="color: var(--hp-navy);">{{ rooms|length }}</strong> room{{ rooms|length|pluralize }} found
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <label style="font-size: 0.8125rem; color: #64748b; font-weight: 500;">Sort by:</label>
+                    <select name="sort" class="sort-select" form="filterForm" onchange="document.getElementById('filterForm').submit()">
+                        <option value="default" {% if sort == 'default' %}selected{% endif %}>Default (Room #)</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if rooms %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" id="roomsGrid">
+                {% for room in rooms %}
+                <div class="col">
+                    <a href="{% url 'room_detail' room.id %}" class="room-grid-card">
+                        <div class="room-img-wrap">
+                            {% if room.room_image %}
+                                <img src="{{ room.room_image.url }}" alt="Premium Suite" loading="lazy">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #1a1a2e, #16213e);">
+                                    <i class="bi bi-image text-white-50 fs-2"></i>
+                                </div>
+                            {% endif %}
+
+                            <button class="room-wishlist-btn {% if room.id in wishlist_room_ids %}active{% endif %}" onclick="toggleWishlist(event, {{ room.id }}, this)" style="position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: {% if room.id in wishlist_room_ids %}#ef4444{% else %}#94a3b8{% endif %}; cursor: pointer; transition: all 0.2s; font-size: 0.8rem; z-index: 10;">
+                                <i class="bi {% if room.id in wishlist_room_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                            </button>
+                        </div>
+
+                        <div style="padding: 1.1rem 1.25rem 1.25rem;">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 style="font-family: 'Playfair Display', serif; font-weight: 700; color: var(--hp-navy); margin: 0; font-size: 0.9375rem;">Premium Suite Room</h6>
+                                <div style="font-size: 0.7rem; color: #f59e0b; letter-spacing: 1px;">★★★★★</div>
+                            </div>
+
+                            <p style="font-size: 0.8rem; color: #64748b; line-height: 1.5; margin-bottom: 0.75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                {{ room.room_description }}
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                {% for feat in room.room_feature.all|slice:":3" %}
+                                <span style="font-size: 0.65rem; font-weight: 500; padding: 0.2em 0.6em; border-radius: 9999px; background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; text-transform: capitalize;">{{ feat.feature_name }}</span>
+                                {% endfor %}
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center" style="border-top: 1px solid #f8fafc; padding-top: 0.75rem;">
+                                <div>
+                                    <span style="font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--hp-navy);">₹{{ room.room_price }}</span>
+                                    <span style="font-size: 0.75rem; color: #94a3b8;">/night</span>
+                                </div>
+                                <span class="hp-btn hp-btn-outline-gold hp-btn-sm" style="font-size: 0.78rem; padding: 0.35rem 0.85rem;">
+                                    Book <i class="bi bi-arrow-right ms-1"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% else %}
+            <!-- Empty State -->
+            <div style="text-align: center; padding: 5rem 2rem; background: #fff; border-radius: 20px; border: 1px solid #f1f5f9;">
+                <div style="width: 80px; height: 80px; background: #f8fafc; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #cbd5e1; margin: 0 auto 1rem;">
+                    <i class="bi bi-door-open"></i>
+                </div>
+                <h4 style="color: var(--hp-navy); font-family: 'Playfair Display', serif;">No Rooms Available</h4>
+                <p style="color: #64748b; font-size: 0.875rem;">Our rooms are being prepared. Please check back soon.</p>
+                <a href="{% url 'home' %}" class="btn hp-btn hp-btn-gold hp-btn-sm mt-2">Back to Home</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleWishlist(event, roomId, element) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    {% if not user.is_authenticated %}
+        window.location.href = "{% url 'customer_login' %}";
+        return;
+    {% endif %}
+    
+    fetch(`/wishlist/toggle/${roomId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const icon = element.querySelector('i');
+            if (data.action === 'added') {
+                element.style.color = '#ef4444';
+                icon.className = 'bi bi-heart-fill';
+            } else {
+                element.style.color = '#94a3b8';
+                icon.className = 'bi bi-heart';
+            }
+        }
+    })
+    .catch(err => console.error("Error toggling wishlist:", err));
+}
+</script>
+{% endblock %}
+

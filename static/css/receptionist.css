@@ -1,0 +1,110 @@
+/* walkin_booking.html custom styles */
+.form-card {
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+}
+
+/* booking_detail.html custom styles */
+.detail-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+}
+.detail-section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+    border-bottom: 2px solid var(--accent-dim);
+    padding-bottom: 0.55rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.detail-section-title i {
+    color: var(--accent);
+}
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.info-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.info-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--navy);
+}
+.payment-summary-box {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+.payment-summary-card {
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    text-align: center;
+}
+.payment-summary-card.success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+.payment-summary-card.danger {
+    background: #fdf2f2;
+    border-color: #fde8e8;
+}
+.payment-summary-card .val {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+}
+
+#webcam-container {
+    position: relative;
+    background-color: #000;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    max-width: 400px;
+    margin: 0 auto;
+    border: 2px solid var(--border);
+}
+#webcam {
+    width: 100%;
+    height: auto;
+    transform: scaleX(-1); /* mirror effect */
+}
+#photo-canvas {
+    display: none;
+}
+.key-badge {
+    font-family: 'Outfit', 'Courier New', Courier, monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    background-color: #ecfdf5;
+    color: #065f46;
+    border: 2px dashed #34d399;
+    display: inline-block;
+}

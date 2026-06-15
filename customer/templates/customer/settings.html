@@ -1,0 +1,75 @@
+{% extends "customer/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Account Settings — Hotel Premium{% endblock %}
+
+{% block db_extra_styles %}
+.settings-section-premium {
+    background: #fff;
+    border: 1px solid var(--hp-border);
+    border-radius: 20px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+.theme-switch-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+}
+{% endblock %}
+
+{% block db_content %}
+<div class="mb-4">
+    <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; color: #0F172A;">Account Settings</h2>
+    <p class="text-muted small">Toggle site-wide visual themes for your account.</p>
+</div>
+
+<div class="row g-4">
+    <!-- Visual Themes & Layout -->
+    <div class="col-lg-6">
+        <div class="settings-section-premium">
+            <h5 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif; color: #0F172A;"><i class="bi bi-palette-fill text-primary me-2"></i>Theme Settings</h5>
+            <p class="text-muted small mb-4">Toggle between dark and light themes for the customer portal interface.</p>
+            
+            <div class="theme-switch-wrap" id="themeSwitchWrap">
+                <div>
+                    <h6 class="fw-bold mb-0 text-dark">Dark Mode Theme</h6>
+                    <span class="text-muted small">Optimized for low-light environments</span>
+                </div>
+                <div class="form-check form-switch m-0 fs-4">
+                    <input class="form-check-input" type="checkbox" id="themeModeSwitch" style="cursor: pointer;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block db_extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const themeSwitch = document.getElementById('themeModeSwitch');
+    const isDark = localStorage.getItem('themeMode') === 'dark';
+    
+    // Set initial switch state
+    if (themeSwitch) {
+        themeSwitch.checked = isDark;
+        
+        themeSwitch.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('themeMode', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('themeMode', 'light');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

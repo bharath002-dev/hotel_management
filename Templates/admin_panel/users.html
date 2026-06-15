@@ -1,0 +1,218 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Users & Staff Management - Hotel Premium{% endblock %}
+
+{% block active_users %}active{% endblock %}
+
+{% block page_title %}Users & Staff{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/admin-pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Actions Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1" style="font-family: 'Outfit';">Users Directory</h3>
+        <p class="text-muted mb-0">View registered customers and create receptionist/admin accounts.</p>
+    </div>
+    <button class="btn btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#registerStaffModal">
+        <i class="bi bi-person-plus-fill me-2"></i> Register Staff
+    </button>
+</div>
+
+<!-- Filter & Search Form -->
+<div class="card-stat border-0 mb-4 p-4">
+    <form method="GET" action="{% url 'admin_users' %}" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-bold text-muted mb-1">Search</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control bg-light border-start-0" placeholder="Username, email, name..." value="{{ query }}">
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label small fw-bold text-muted mb-1">Role</label>
+            <select name="role" class="form-select bg-light" onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Administrator</option>
+                <option value="receptionist" {% if role_filter == 'receptionist' %}selected{% endif %}>Receptionist</option>
+                <option value="customer" {% if role_filter == 'customer' %}selected{% endif %}>Customer</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+            {% if query or role_filter %}
+            <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Users Directory Table -->
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Date Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="fw-bold text-dark d-flex align-items-center">
+                            {{ u.username }}
+                            {% if u == user %}
+                                <span class="badge bg-secondary ms-2 text-capitalize" style="font-size: 0.65rem;">You</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.get_full_name|default:"-" }}</td>
+                    <td>
+                        <span class="role-badge role-{{ u.role }}">{{ u.role }}</span>
+                    </td>
+                    <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            {% if u.role != 'customer' %}
+                            <button class="btn btn-outline-primary btn-sm rounded-3 fw-bold" data-bs-toggle="modal" data-bs-target="#editUserModal-{{ u.id }}">
+                                <i class="bi bi-pencil-fill me-1"></i> Edit
+                            </button>
+                            {% endif %}
+                            {% if u != user %}
+                                <a href="{% url 'admin_users_delete' u.id %}" class="btn btn-outline-danger btn-sm rounded-3 fw-bold" onclick="return confirm('Are you sure you want to delete user account \'{{ u.username }}\'?');">
+                                    <i class="bi bi-trash-fill me-1"></i> Delete
+                                </a>
+                            {% else %}
+                                <span class="text-muted small align-self-center">Cannot delete self</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+
+                {% if u.role != 'customer' %}
+                <!-- Edit User Modal -->
+                <div class="modal fade" id="editUserModal-{{ u.id }}" tabindex="-1" aria-labelledby="editUserModalLabel-{{ u.id }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold text-dark" id="editUserModalLabel-{{ u.id }}"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Staff Info</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="POST" action="{% url 'admin_user_edit' u.id %}">
+                                {% csrf_token %}
+                                <div class="modal-body p-4">
+                                    <div class="mb-3">
+                                        <label for="username-{{ u.id }}" class="form-label fw-bold">Username *</label>
+                                        <input type="text" class="form-control rounded-3" id="username-{{ u.id }}" name="username" value="{{ u.username }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="email-{{ u.id }}" class="form-label fw-bold">Email Address *</label>
+                                        <input type="email" class="form-control rounded-3" id="email-{{ u.id }}" name="email" value="{{ u.email }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="password-{{ u.id }}" class="form-label fw-bold">Password (leave blank to keep current)</label>
+                                        <input type="password" class="form-control rounded-3" id="password-{{ u.id }}" name="password" placeholder="Enter new password if changing">
+                                    </div>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <label for="first_name-{{ u.id }}" class="form-label fw-bold">First Name</label>
+                                            <input type="text" class="form-control rounded-3" id="first_name-{{ u.id }}" name="first_name" value="{{ u.first_name }}">
+                                        </div>
+                                        <div class="col-6">
+                                            <label for="last_name-{{ u.id }}" class="form-label fw-bold">Last Name</label>
+                                            <input type="text" class="form-control rounded-3" id="last_name-{{ u.id }}" name="last_name" value="{{ u.last_name }}">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="role-{{ u.id }}" class="form-label fw-bold">Account Role *</label>
+                                        <select class="form-select rounded-3" id="role-{{ u.id }}" name="role" {% if u == user %}disabled{% endif %}>
+                                            <option value="receptionist" {% if u.role == 'receptionist' %}selected{% endif %}>Receptionist</option>
+                                            <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Administrator</option>
+                                        </select>
+                                        {% if u == user %}
+                                        <input type="hidden" name="role" value="{{ u.role }}">
+                                        <small class="text-muted">You cannot change your own role.</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-5">No user records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Register Staff Modal -->
+<div class="modal fade" id="registerStaffModal" tabindex="-1" aria-labelledby="registerStaffModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold text-dark" id="registerStaffModalLabel"><i class="bi bi-person-badge-fill me-2 text-primary"></i>Register Staff</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'admin_users' %}">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-bold">Username *</label>
+                        <input type="text" class="form-control rounded-3" id="username" name="username" placeholder="e.g. reception_john" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-bold">Email Address *</label>
+                        <input type="email" class="form-control rounded-3" id="email" name="email" placeholder="e.g. john@hotelmgmt.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-bold">Password *</label>
+                        <input type="password" class="form-control rounded-3" id="password" name="password" placeholder="Minimum 6 characters" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="first_name" class="form-label fw-bold">First Name</label>
+                            <input type="text" class="form-control rounded-3" id="first_name" name="first_name">
+                        </div>
+                        <div class="col-6">
+                            <label for="last_name" class="form-label fw-bold">Last Name</label>
+                            <input type="text" class="form-control rounded-3" id="last_name" name="last_name">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label fw-bold">Account Role *</label>
+                        <select class="form-select rounded-3" id="role" name="role">
+                            <option value="receptionist" selected>Receptionist</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+.home{
+   
+    width: 100vw;
+    height:100vh;
+     background-color: white;
+}
+.rooms{
+    display: flex;
+   
+}
+.room-card{
+    width: 250px;
+    height:400px;
+    margin: 100px;
+
+}
+
+img{
+    width: 250px;
+}

@@ -1,0 +1,353 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hotel Premium — Luxury Hotel Management & Booking Platform">
+    <title>{% block title %}Hotel Premium — Luxury Stays{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/customer-base.css' %}">
+    <style>
+        {% block extra_styles %}{% endblock %}
+    </style>
+
+    <script>
+        if (localStorage.getItem('themeMode') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+            document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark-mode'));
+        }
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+<nav class="hp-navbar navbar navbar-expand-lg" id="mainNavbar">
+    <div class="container">
+        <!-- Brand -->
+        <a class="hp-navbar-brand" href="{% url 'home' %}">
+            <div class="hp-brand-icon">H</div>
+            Hotel Premium
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Desktop Nav -->
+        <div class="collapse navbar-collapse ms-4" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link hp-nav-link" href="{% url 'home' %}">
+                        <i class="bi bi-house me-1"></i>Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link hp-nav-link" href="{% url 'room_list' %}">
+                        <i class="bi bi-door-open me-1"></i>Rooms
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link hp-nav-link" href="{% url 'home' %}#contact">
+                        <i class="bi bi-envelope me-1"></i>Contact
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <!-- Wishlist Icon -->
+                    <a href="{% url 'wishlist_page' %}" class="btn text-white position-relative fs-5 p-2 me-1" title="Wishlist">
+                        <i class="bi bi-heart"></i>
+                    </a>
+                    
+
+                    <!-- User Profile Dropdown -->
+                    <div class="dropdown">
+                        <button class="hp-user-avatar-btn dropdown-toggle d-flex align-items-center justify-content-center" data-bs-toggle="dropdown" aria-expanded="false" title="My Profile" id="userMenuBtn" style="border: none;">
+                            <i class="bi bi-person-circle"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end mt-2 shadow-lg border-0" style="border-radius: 16px; min-width: 210px; padding: 0.5rem; background: #fff;">
+                            <li class="px-3 py-2 text-muted small" style="border-bottom: 1px solid #f1f5f9; margin-bottom: 0.35rem;">
+                                <div class="fw-bold text-dark">{{ user.first_name|default:user.username }}</div>
+                                <div style="font-size: 0.72rem;">{{ user.email }}</div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-dark" href="{% url 'customer_dashboard' %}" style="font-size: 0.875rem;">
+                                    <i class="bi bi-speedometer2 text-primary"></i> Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-dark" href="{% url 'profile_view' %}" style="font-size: 0.875rem;">
+                                    <i class="bi bi-person-gear text-success"></i> Customer Info
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-dark" href="{% url 'my_bookings' %}" style="font-size: 0.875rem;">
+                                    <i class="bi bi-calendar-check text-warning"></i> My Bookings
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-dark" href="{% url 'settings_page' %}" style="font-size: 0.875rem;">
+                                    <i class="bi bi-sliders text-info"></i> Settings
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-2"></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-danger" href="{% url 'customer_logout' %}" style="font-size: 0.875rem;">
+                                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'customer_login' %}" class="btn hp-btn-nav-outline">Sign In</a>
+                    <a href="{% url 'signup' %}" class="btn hp-btn-nav-primary">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     MOBILE MENU OFFCANVAS
+══════════════════════════════════════ -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" style="background: var(--hp-navy); border-right: 1px solid rgba(201,168,76,0.2); max-width: 280px;">
+    <div class="offcanvas-header" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="hp-navbar-brand">
+            <div class="hp-brand-icon">H</div>
+            Hotel Premium
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <nav class="p-3">
+            <a href="{% url 'home' %}" class="d-flex align-items-center gap-2 py-2 px-3 mb-1 text-decoration-none rounded-2" style="color: rgba(255,255,255,0.7); font-weight: 500; font-size: 0.9rem; transition: all 0.2s;">
+                <i class="bi bi-house"></i> Home
+            </a>
+            <a href="{% url 'room_list' %}" class="d-flex align-items-center gap-2 py-2 px-3 mb-1 text-decoration-none rounded-2" style="color: rgba(255,255,255,0.7); font-weight: 500; font-size: 0.9rem; transition: all 0.2s;">
+                <i class="bi bi-door-open"></i> Rooms
+            </a>
+            <a href="{% url 'about_us' %}" class="d-flex align-items-center gap-2 py-2 px-3 mb-1 text-decoration-none rounded-2" style="color: rgba(255,255,255,0.7); font-weight: 500; font-size: 0.9rem; transition: all 0.2s;">
+                <i class="bi bi-info-circle"></i> About Us
+            </a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_bookings' %}" class="d-flex align-items-center gap-2 py-2 px-3 mb-1 text-decoration-none rounded-2" style="color: rgba(255,255,255,0.7); font-weight: 500; font-size: 0.9rem;">
+                    <i class="bi bi-calendar-check"></i> My Bookings
+                </a>
+                {% if user.is_admin %}
+                <a href="{% url 'admin_dashboard' %}" class="d-flex align-items-center gap-2 py-2 px-3 mb-1 text-decoration-none rounded-2" style="color: var(--hp-accent); font-weight: 600; font-size: 0.9rem;">
+                    <i class="bi bi-shield-check"></i> Admin Panel
+                </a>
+                {% elif user.is_receptionist %}
+                <a href="{% url 'receptionist_dashboard' %}" class="d-flex align-items-center gap-2 py-2 px-3 mb-1 text-decoration-none rounded-2" style="color: var(--hp-accent); font-weight: 600; font-size: 0.9rem;">
+                    <i class="bi bi-person-workspace"></i> Reception
+                </a>
+                {% endif %}
+                <div style="border-top: 1px solid rgba(255,255,255,0.1); margin: 0.75rem 0;"></div>
+                <a href="{% url 'customer_logout' %}" class="d-flex align-items-center gap-2 py-2 px-3 text-decoration-none rounded-2" style="color: #f87171; font-weight: 500; font-size: 0.9rem;">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+            {% else %}
+                <div style="border-top: 1px solid rgba(255,255,255,0.1); margin: 0.75rem 0; padding-top: 0.75rem;">
+                    <a href="{% url 'customer_login' %}" class="d-block text-center py-2 mb-2 rounded-2 text-decoration-none fw-600" style="color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2); font-size: 0.9rem; font-weight: 600;">Sign In</a>
+                    <a href="{% url 'signup' %}" class="d-block text-center py-2 rounded-2 text-decoration-none fw-600" style="background: linear-gradient(135deg, var(--hp-accent), #AD56C4); color: #fff; font-size: 0.9rem; font-weight: 700;">Get Started</a>
+                </div>
+            {% endif %}
+        </nav>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     USER PROFILE SIDEBAR (Authenticated)
+══════════════════════════════════════ -->
+{% if user.is_authenticated %}
+<div class="offcanvas offcanvas-end hp-offcanvas" tabindex="-1" id="userSidebar">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title"><i class="bi bi-person-circle me-2" style="color: var(--hp-accent);"></i>My Account</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-4 d-flex flex-column">
+            <!-- Nav Links -->
+            <a href="{% url 'customer_dashboard' %}" class="hp-sidebar-nav-item">
+                <i class="bi bi-speedometer2 text-info"></i>
+                Dashboard
+            </a>
+            <a href="{% url 'profile_view' %}" class="hp-sidebar-nav-item">
+                <i class="bi bi-person-lines-fill text-primary"></i>
+                Customer Information
+            </a>
+            <a href="{% url 'wishlist_page' %}" class="hp-sidebar-nav-item">
+                <i class="bi bi-heart text-danger"></i>
+                Wishlist
+            </a>
+            <a href="{% url 'my_bookings' %}" class="hp-sidebar-nav-item">
+                <i class="bi bi-calendar-check text-success"></i>
+                My Bookings
+            </a>
+            {% if user.is_admin %}
+            <a href="{% url 'admin_dashboard' %}" class="hp-sidebar-nav-item">
+                <i class="bi bi-shield-check" style="color: var(--hp-accent);"></i>
+                Admin Dashboard
+            </a>
+            {% elif user.is_receptionist %}
+            <a href="{% url 'receptionist_dashboard' %}" class="hp-sidebar-nav-item">
+                <i class="bi bi-person-workspace text-primary"></i>
+                Reception Desk
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="mt-auto pt-3" style="border-top: 1px solid var(--hp-border);">
+            <a href="{% url 'customer_logout' %}" class="btn w-100 py-2 rounded-3 fw-bold" style="background: #fff1f2; color: var(--hp-rose); border: 1px solid #fecdd3; font-size: 0.9rem;">
+                <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ══════════════════════════════════════
+     DJANGO MESSAGES → TOAST NOTIFICATIONS
+══════════════════════════════════════ -->
+{% if messages %}
+<div class="hp-toast-container" id="toastContainer">
+    {% for message in messages %}
+    <div class="hp-toast {{ message.tags }}" role="alert">
+        <div class="hp-toast-icon">
+            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
+            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        </div>
+        <div class="flex-grow-1">
+            <div class="fw-600 text-dark" style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.15rem;">
+                {% if message.tags == 'success' %}Success{% elif message.tags == 'error' or message.tags == 'danger' %}Error{% elif message.tags == 'warning' %}Warning{% else %}Notice{% endif %}
+            </div>
+            <div style="font-size: 0.8125rem; color: #64748b; line-height: 1.4;">{{ message }}</div>
+        </div>
+        <button onclick="this.closest('.hp-toast').remove()" style="background: none; border: none; color: #94a3b8; cursor: pointer; padding: 0; font-size: 1rem; line-height: 1;">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="hp-footer">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <div class="hp-navbar-brand mb-3" style="color: #fff;">
+                    <div class="hp-brand-icon">H</div>
+                    Hotel Premium
+                </div>
+                <p style="font-size: 0.875rem; line-height: 1.7; color: rgba(255,255,255,0.55); max-width: 280px;">
+                    Experience the pinnacle of luxury hospitality. Modern comfort, timeless elegance, exceptional service.
+                </p>
+                <div class="hp-footer-social mt-3">
+                    <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="#" title="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" title="YouTube"><i class="bi bi-youtube"></i></a>
+                </div>
+            </div>
+            <div class="col-sm-4 col-lg-2 offset-lg-1">
+                <h5>Explore</h5>
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'room_list' %}">Our Rooms</a>
+                <a href="{% url 'about_us' %}">About Us</a>
+            </div>
+            <div class="col-sm-4 col-lg-2">
+                <h5>Account</h5>
+                {% if user.is_authenticated %}
+                <a href="{% url 'my_bookings' %}">My Bookings</a>
+                <a href="{% url 'profile_view' %}">Profile</a>
+                <a href="{% url 'customer_logout' %}">Sign Out</a>
+                {% else %}
+                <a href="{% url 'customer_login' %}">Sign In</a>
+                <a href="{% url 'signup' %}">Register</a>
+                {% endif %}
+            </div>
+            <div class="col-sm-4 col-lg-3" id="contact">
+                <h5>Contact</h5>
+                <div style="font-size: 0.875rem; color: rgba(255,255,255,0.55);">
+                    <div class="mb-2"><i class="bi bi-geo-alt me-2" style="color: var(--hp-accent);"></i>123 Luxury Avenue, Metropolis</div>
+                    <div class="mb-2"><i class="bi bi-telephone me-2" style="color: var(--hp-accent);"></i>+91 9876543210</div>
+                    <div><i class="bi bi-envelope me-2" style="color: var(--hp-accent);"></i>contact@hotelmgmt.com</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hp-footer-divider"></div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div style="font-size: 0.8125rem; color: rgba(255,255,255,0.4);">
+                &copy; 2026 Hotel Premium. All rights reserved.
+            </div>
+            <div style="font-size: 0.8125rem; color: rgba(255,255,255,0.4);" class="d-flex gap-3">
+                <a href="#" style="color: rgba(255,255,255,0.4);">Privacy Policy</a>
+                <a href="#" style="color: rgba(255,255,255,0.4);">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('mainNavbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Auto-dismiss toasts
+    document.addEventListener('DOMContentLoaded', function() {
+        const toasts = document.querySelectorAll('.hp-toast');
+        toasts.forEach((toast, i) => {
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px) scale(0.95)';
+                toast.style.transition = 'all 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000 + i * 800);
+        });
+
+        // Active nav link detection
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.hp-nav-link').forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

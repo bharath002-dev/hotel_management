@@ -1,0 +1,71 @@
+/* users.html styles */
+.role-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.35em 0.85em;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.role-admin {
+    background-color: #fee2e2;
+    color: #ef4444;
+}
+.role-receptionist {
+    background-color: #e0f2fe;
+    color: #0284c7;
+}
+.role-customer {
+    background-color: #f0fdf4;
+    color: #16a34a;
+}
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+    background-color: #f8fafc;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+}
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+    background-color: #f8fafc;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+}
+
+/* rooms.html styles */
+.room-img-preview {
+    width: 80px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.feature-badge {
+    background-color: #eff6ff;
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    margin-right: 0.25rem;
+    display: inline-block;
+    border: 1px solid rgba(79, 70, 229, 0.1);
+}
+
+/* bookings.html styles */
+.badge-status {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.35em 0.85em;
+    border-radius: 9999px;
+    text-transform: capitalize;
+}
+.badge-Reserved  { background-color: #fef3c7; color: #d97706; }
+.badge-Allocated { background-color: #dbeafe; color: #2563eb; }
+.badge-Completed { background-color: #dcfce7; color: #16a34a; }
+.badge-Cancelled { background-color: #fee2e2; color: #dc2626; }

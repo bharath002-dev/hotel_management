@@ -1,0 +1,21 @@
+{% load static %}
+<html>
+<head>
+    <link rel="stylesheet" href="{% static 'css/customer-pages.css' %}">
+</head>
+<div class="booking">
+    <form method="POST" action="/room_booking/"> {% csrf_token %}
+        <p>Booking Page</p>
+        <input type="text" name="customer_name">
+        <input type="number" name="customer_number">
+        <input type="email" name="customer_email" id="">
+        <input type="datetime-local" name="checkin_date" id="">
+        <input type="datetime-local" name="checkout_date" id="">
+        <a href="{% url 'booking' %}">
+        <button type="button">Book Now</button></a>
+    </form>
+</div>
+
+
+
+</html>

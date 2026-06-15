@@ -1,0 +1,243 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hotel Premium — Staff Panel{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    {% block extra_head %}{% endblock %}
+
+    <link rel="stylesheet" href="{% static 'css/admin-base.css' %}">
+    <style>
+        {% block extra_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════ -->
+<aside class="ap-sidebar" id="apSidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <div class="brand-icon">H</div>
+        <div class="brand-text-wrapper" style="margin-left: 0.5rem;">
+            <span class="brand-text">HOTEL PREMIUM</span>
+            <span class="brand-subtext" style="font-size: 0.65rem; font-weight: 700; color: var(--accent); letter-spacing: 0.8px; text-transform: uppercase;">
+                {% if user.is_admin or user.is_superuser %}Admin Panel{% else %}Staff Panel{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+        {% if user.is_admin or user.is_superuser %}
+        <!-- ADMIN NAV -->
+        <div class="sidebar-section-label">Dashboard</div>
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link {% block active_dashboard %}{% endblock %}">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Overview</span>
+        </a>
+
+        <div class="sidebar-section-label mt-3">Management</div>
+        <a href="{% url 'admin_rooms' %}" class="sidebar-link {% block active_rooms %}{% endblock %}">
+            <i class="bi bi-door-open-fill"></i>
+            <span>Rooms</span>
+        </a>
+        <a href="{% url 'admin_bookings' %}" class="sidebar-link {% block active_bookings %}{% endblock %}">
+            <i class="bi bi-calendar-check-fill"></i>
+            <span>Bookings</span>
+        </a>
+        <a href="{% url 'admin_users' %}" class="sidebar-link {% block active_users %}{% endblock %}">
+            <i class="bi bi-people-fill"></i>
+            <span>Users & Staff</span>
+        </a>
+
+        <div class="sidebar-section-label mt-3">Analytics</div>
+        <a href="{% url 'admin_reports' %}" class="sidebar-link {% block active_reports %}{% endblock %}">
+            <i class="bi bi-bar-chart-fill"></i>
+            <span>Reports</span>
+        </a>
+
+        {% else %}
+        <!-- RECEPTIONIST NAV -->
+        <div class="sidebar-section-label">Reception Desk</div>
+        <a href="{% url 'receptionist_dashboard' %}" class="sidebar-link {% block active_reception %}{% endblock %}">
+            <i class="bi bi-person-workspace"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{% url 'receptionist_walkin' %}" class="sidebar-link {% block active_receptionist_walkin %}{% endblock %}">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Walk-in Booking</span>
+        </a>
+        {% endif %}
+
+        <div class="sidebar-divider"></div>
+
+        <!-- Common Links -->
+        <a href="{% url 'home' %}" class="sidebar-link">
+            <i class="bi bi-house-fill"></i>
+            <span>Hotel Home</span>
+        </a>
+    </nav>
+
+    <!-- User Footer -->
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                {{ user.first_name.0|default:user.username.0|upper }}
+            </div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name">{{ user.first_name|default:user.username }}</div>
+                <div class="sidebar-user-role">{{ user.role|title }}</div>
+            </div>
+        </div>
+        <div class="sidebar-footer-links mt-2">
+            {% if user.role == 'admin' %}
+            <a href="{% url 'settings_page' %}" class="sidebar-link" style="padding: 0.5rem 0.85rem; font-size: 0.8rem;">
+                <i class="bi bi-gear-fill"></i>
+                <span>Settings</span>
+            </a>
+            {% endif %}
+            <a href="{% url 'logout' %}" class="sidebar-link text-danger" style="padding: 0.5rem 0.85rem; font-size: 0.8rem; color: rgba(239, 68, 68, 0.85);">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sign Out</span>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<!-- Mobile Overlay -->
+<div class="ap-overlay" id="apOverlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<div class="ap-main" id="apMain">
+
+    <!-- Top Bar -->
+    <header class="ap-topbar">
+        <!-- Toggle Button -->
+        <button class="topbar-toggle" id="sidebarToggle" title="Toggle sidebar">
+            <i class="bi bi-layout-sidebar"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <div class="topbar-breadcrumb d-none d-sm-flex">
+            <span>{% if user.is_admin or user.is_superuser %}Admin{% else %}Reception{% endif %}</span>
+            <i class="bi bi-chevron-right"></i>
+            <span class="crumb-active">{% block page_title %}Dashboard{% endblock %}</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="topbar-actions">
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="ap-content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<!-- ══════════════════════════════════════
+     TOAST NOTIFICATIONS
+══════════════════════════════════════ -->
+{% if messages %}
+<div class="ap-toast-container">
+    {% for message in messages %}
+    <div class="ap-toast {{ message.tags }}">
+        <div class="toast-icon">
+            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-x-circle-fill"></i>
+            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        </div>
+        <div class="flex-1">
+            <div style="font-weight: 700; font-size: 0.8125rem; color: var(--navy); margin-bottom: 0.15rem;">
+                {% if message.tags == 'success' %}Success!
+                {% elif message.tags == 'error' or message.tags == 'danger' %}Error!
+                {% elif message.tags == 'warning' %}Warning!
+                {% else %}Notice{% endif %}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">{{ message }}</div>
+        </div>
+        <button onclick="this.closest('.ap-toast').remove()" style="background: none; border: none; color: #94a3b8; cursor: pointer; padding: 0; font-size: 1.1rem; line-height: 1; flex-shrink: 0;">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const sidebar = document.getElementById('apSidebar');
+    const main = document.getElementById('apMain');
+    const overlay = document.getElementById('apOverlay');
+    const toggleBtn = document.getElementById('sidebarToggle');
+    const isMobile = () => window.innerWidth < 992;
+    let isCollapsed = false;
+
+    function toggleSidebar() {
+        if (isMobile()) {
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('d-block');
+        } else {
+            isCollapsed = !isCollapsed;
+            sidebar.classList.toggle('collapsed', isCollapsed);
+            main.classList.toggle('sidebar-collapsed', isCollapsed);
+            localStorage.setItem('sidebarCollapsed', isCollapsed);
+        }
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove('mobile-open');
+        overlay.classList.remove('d-block');
+    }
+
+    toggleBtn.addEventListener('click', toggleSidebar);
+
+    // Restore collapse state
+    const savedCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+    if (!isMobile() && savedCollapsed) {
+        isCollapsed = true;
+        sidebar.classList.add('collapsed');
+        main.classList.add('sidebar-collapsed');
+    }
+
+    // Auto-dismiss toasts
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.ap-toast').forEach((toast, i) => {
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000 + i * 600);
+        });
+    });
+
+    // Sidebar tooltip on collapsed
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+        const span = link.querySelector('span');
+        if (span) {
+            link.setAttribute('data-bs-toggle', 'tooltip');
+            link.setAttribute('data-bs-placement', 'right');
+            link.setAttribute('title', span.textContent.trim());
+        }
+    });
+</script>
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

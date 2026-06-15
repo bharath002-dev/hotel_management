@@ -1,0 +1,68 @@
+{% extends "customer/base.html" %}
+{% load static %}
+
+{% block extra_styles %}
+/* Dashboard Layout styling */
+.sub-nav-link {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    padding-bottom: 0.75rem;
+    position: relative;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+}
+.sub-nav-link:hover {
+    color: var(--hp-navy);
+}
+.sub-nav-link.active {
+    color: var(--hp-accent);
+}
+.sub-nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--hp-accent);
+    border-radius: 2px;
+}
+{% block db_extra_styles %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Sub Navbar Tab Links -->
+    <div class="d-flex border-bottom mb-4 pb-0 justify-content-start overflow-x-auto gap-4" style="border-color: var(--hp-border); scrollbar-width: none;">
+        <a href="{% url 'customer_dashboard' %}" class="sub-nav-link {% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}">
+            <i class="bi bi-grid-1x2-fill"></i> Overview
+        </a>
+        <a href="{% url 'profile_view' %}" class="sub-nav-link {% if request.resolver_match.url_name == 'profile_view' %}active{% endif %}">
+            <i class="bi bi-person-lines-fill"></i> Personal Info
+        </a>
+        <a href="{% url 'my_bookings' %}" class="sub-nav-link {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}">
+            <i class="bi bi-calendar-check-fill"></i> My Bookings
+        </a>
+        <a href="{% url 'wishlist_page' %}" class="sub-nav-link {% if request.resolver_match.url_name == 'wishlist_page' %}active{% endif %}">
+            <i class="bi bi-heart-fill"></i> Wishlist
+        </a>
+        <a href="{% url 'settings_page' %}" class="sub-nav-link {% if request.resolver_match.url_name == 'settings_page' %}active{% endif %}">
+            <i class="bi bi-sliders"></i> Settings
+        </a>
+    </div>
+
+    <!-- Main Content Panel -->
+    <main class="w-100">
+        {% block db_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% block db_extra_scripts %}{% endblock %}
+{% endblock %}

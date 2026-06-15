@@ -1,0 +1,186 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}All Bookings - Hotel Premium{% endblock %}
+
+{% block active_bookings %}active{% endblock %}
+
+{% block page_title %}All Bookings{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/admin-pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-4">
+    <h3 class="fw-bold mb-1" style="font-family: 'Outfit';">All Bookings</h3>
+    <p class="text-muted mb-0">View, search, and manage every guest booking in the system.</p>
+</div>
+
+<!-- Filter & Search Form -->
+<div class="card-stat border-0 mb-4 p-4">
+    <form method="GET" action="{% url 'admin_bookings' %}" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-bold text-muted mb-1">Search</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control bg-light border-start-0" placeholder="Name, email, phone, room..." value="{{ query }}">
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1">Status</label>
+            <select name="status" class="form-select bg-light" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="Reserved"  {% if status_filter == 'Reserved'  %}selected{% endif %}>Reserved</option>
+                <option value="Allocated" {% if status_filter == 'Allocated' %}selected{% endif %}>Allocated (Checked-in)</option>
+                <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                <option value="Cancelled" {% if status_filter == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted mb-1">Check-in Date</label>
+            <input type="date" name="date" class="form-control bg-light" value="{{ date_filter }}" onchange="this.form.submit()">
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+            {% if query or status_filter or date_filter %}
+            <a href="{% url 'admin_bookings' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Bookings Table -->
+<div class="table-container">
+    <div class="d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
+        <h6 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-list-check me-2 text-primary"></i>
+            {% if query or status_filter or date_filter %}Filtered Results{% else %}All Bookings{% endif %}
+        </h6>
+        <span class="badge bg-primary rounded-pill">{{ bookings.paginator.count }} record{% if bookings.paginator.count != 1 %}s{% endif %}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>#ID</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Amount Paid</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td class="fw-bold text-muted">#{{ booking.id }}</td>
+                    <td>
+                        <div class="fw-bold text-dark">{{ booking.customer_name }}</div>
+                        <small class="text-muted">{{ booking.customer_email }}</small><br>
+                        <small class="text-muted"><i class="bi bi-telephone me-1"></i>{{ booking.customer_phone }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border fw-bold">Room {{ booking.room.room_number }}</span>
+                        <div class="text-muted small">₹{{ booking.room.room_price }}/night</div>
+                    </td>
+                    <td>{{ booking.check_in_date|date:"M d, Y" }}<br><small class="text-muted">{{ booking.check_in_date|date:"P" }}</small></td>
+                    <td>{{ booking.check_out_date|date:"M d, Y" }}<br><small class="text-muted">{{ booking.check_out_date|date:"P" }}</small></td>
+                    <td><span class="fw-bold text-success">₹{{ booking.paid_amount }}</span></td>
+                    <td>
+                        <span class="badge-status badge-{{ booking.status }}">{{ booking.status }}</span>
+                    </td>
+                    <td>
+                        {% if booking.status == 'Reserved' %}
+                        <a href="{% url 'receptionist_booking_detail' booking.id %}" class="btn btn-success btn-sm rounded-3 fw-bold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Check In
+                        </a>
+                        {% elif booking.status == 'Allocated' %}
+                        <a href="{% url 'receptionist_checkout' booking.id %}" class="btn btn-danger btn-sm rounded-3 fw-bold">
+                            <i class="bi bi-box-arrow-left me-1"></i>Check Out
+                        </a>
+                        {% else %}
+                        <a href="{% url 'receptionist_booking_detail' booking.id %}" class="btn btn-outline-secondary btn-sm rounded-3 fw-bold">
+                            <i class="bi bi-eye me-1"></i>View
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">
+                        <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
+                        No bookings found matching the criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if bookings.has_other_pages %}
+    <div class="px-4 py-3 border-top">
+        <nav aria-label="Bookings pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if bookings.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ bookings.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                {% endif %}
+
+                {% for i in bookings.paginator.page_range %}
+                {% if bookings.number == i %}
+                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                {% else %}
+                <li class="page-item"><a class="page-link" href="?page={{ i }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}">{{ i }}</a></li>
+                {% endif %}
+                {% endfor %}
+
+                {% if bookings.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ bookings.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.querySelector('input[name="q"]');
+        if (searchInput) {
+            if (searchInput.value) {
+                searchInput.focus();
+                const val = searchInput.value;
+                searchInput.value = '';
+                searchInput.value = val;
+            }
+            let debounceTimer;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    searchInput.form.submit();
+                }, 400);
+            });
+        }
+    });
+</script>
+{% endblock %}

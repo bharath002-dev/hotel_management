@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Hotel Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+
+<div class="left-panel">
+    <!-- Brand -->
+    <a href="/" class="brand-logo">
+        <div class="brand-icon">H</div>
+        Hotel Premium
+    </a>
+
+    <!-- Main content -->
+    <div class="left-content">
+        <h1>Welcome <br>Back, <span>Guest</span></h1>
+        <p>Sign in to manage your bookings, track reservations, and enjoy a seamless hotel experience.</p>
+
+        <div class="trust-badges">
+            <div class="trust-badge"><i class="bi bi-shield-check"></i>Bank-Level Security</div>
+            <div class="trust-badge"><i class="bi bi-stars"></i>5-Star Rated</div>
+            <div class="trust-badge"><i class="bi bi-clock-history"></i>24/7 Support</div>
+        </div>
+    </div>
+
+    <!-- Testimonial -->
+    <div class="testimonial-block">
+        <blockquote>"The digital booking system made our anniversary trip planning effortless. The access key feature is absolutely brilliant!"</blockquote>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #AD56C4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff;">P</div>
+            <div>
+                <div style="font-size: 0.875rem; color: #fff; font-weight: 600;">Priya Nair</div>
+                <div style="font-size: 0.75rem; color: rgba(255,255,255,0.4);">Verified Guest · ★★★★★</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deco card -->
+    <div class="left-deco-card" style="top: 22%; right: -10px; animation-delay: 1s;">
+        <div style="font-size: 0.7rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem;">Active Guests</div>
+        <div style="font-size: 1.3rem; font-family: 'Playfair Display', serif; color: var(--accent); font-weight: 700;">156</div>
+    </div>
+</div>
+
+<!-- Right Panel: Form -->
+<div class="right-panel">
+    <div class="form-container">
+
+        <div class="form-header">
+            <h2>Sign in</h2>
+            <p>Enter your credentials to access your account</p>
+        </div>
+
+        <!-- Django Error Messages -->
+        {% if form.non_field_errors %}
+        <div class="d-flex align-items-start gap-2 mb-4 p-3 rounded-3" style="background: #fff1f2; border: 1px solid #fecdd3;">
+            <i class="bi bi-exclamation-circle-fill" style="color: #e11d48; margin-top: 1px;"></i>
+            <div style="font-size: 0.8125rem; color: #9f1239;">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <!-- Email -->
+            <div class="fl-group">
+                <div class="pw-wrapper">
+                    <input type="email" id="email" name="email"
+                        class="fl-input {% if form.email.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        value="{{ form.email.value|default:'' }}"
+                        autocomplete="email">
+                    <label class="fl-label" for="email">Email address</label>
+                </div>
+                {% if form.email.errors %}
+                <div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Password -->
+            <div class="fl-group">
+                <div class="pw-wrapper">
+                    <input type="password" id="password" name="password"
+                        class="fl-input {% if form.password.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        autocomplete="current-password">
+                    <label class="fl-label" for="password">Password</label>
+                    <button type="button" class="pw-toggle" onclick="togglePw('password', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                {% if form.password.errors %}
+                <div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="hp-btn-primary mt-1">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Sign In
+            </button>
+        </form>
+
+        <div class="divider">or</div>
+
+        <div class="text-center">
+            <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem;">
+                Don't have an account?
+                <a href="{% url 'signup' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Create one free</a>
+            </p>
+            <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem;">
+                Are you a staff member?
+                <a href="{% url 'login' %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Staff Portal</a>
+            </p>
+            <a href="/" style="font-size: 0.8125rem; color: #94a3b8; text-decoration: none;">
+                <i class="bi bi-arrow-left me-1"></i>Back to Homepage
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePw(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>
+</body>
+</html>

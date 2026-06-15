@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login — Hotel Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+
+<div class="left-panel">
+    <!-- Brand -->
+    <a href="/" class="brand-logo">
+        <div class="brand-icon">H</div>
+        Hotel Premium
+    </a>
+
+    <!-- Main content -->
+    <div class="left-content">
+        <h1>Welcome <br>Back, <span>Team</span></h1>
+        <p>Sign in to access the control desk, manage occupancy records, and coordinate 5-star operations.</p>
+
+        <div class="trust-badges">
+            <div class="trust-badge"><i class="bi bi-shield-check"></i>Encrypted Session</div>
+            <div class="trust-badge"><i class="bi bi-clock-history"></i>Real-time Sync</div>
+        </div>
+    </div>
+
+    <!-- Testimonial -->
+    <div class="testimonial-block">
+        <blockquote>"Coordination between the front-desk reception and the admin analytics has never been cleaner. High performance meets elegance."</blockquote>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), #AD56C4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff;">S</div>
+            <div>
+                <div style="font-size: 0.875rem; color: #fff; font-weight: 600;">Staff Management</div>
+                <div style="font-size: 0.75rem; color: rgba(255,255,255,0.4);">Administrative Desk · ★★★★★</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Right Panel: Form -->
+<div class="right-panel">
+    <div class="form-container">
+
+        <div class="form-header">
+            <h2>Staff Portal</h2>
+            <p>Access administration controls & receptionist dashboards</p>
+        </div>
+
+        <!-- Django Error Messages -->
+        {% if form.errors %}
+        <div class="d-flex align-items-start gap-2 mb-4 p-3 rounded-3" style="background: #fff1f2; border: 1px solid #fecdd3;">
+            <i class="bi bi-exclamation-circle-fill" style="color: #e11d48; margin-top: 1px;"></i>
+            <div style="font-size: 0.8125rem; color: #9f1239;">
+                Invalid username or password. Please try again.
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <!-- Username / Email -->
+            <div class="fl-group">
+                <div class="pw-wrapper">
+                    <input type="text" id="id_username" name="username"
+                        class="fl-input {% if form.username.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        required
+                        autocomplete="username">
+                    <label class="fl-label" for="id_username">Email / Username</label>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="fl-group">
+                <div class="pw-wrapper">
+                    <input type="password" id="id_password" name="password"
+                        class="fl-input {% if form.password.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        required
+                        autocomplete="current-password">
+                    <label class="fl-label" for="id_password">Password</label>
+                    <button type="button" class="pw-toggle" onclick="togglePw('id_password', this)">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="hp-btn-primary mt-4">
+                Sign In to Dashboard <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3" style="border-top: 1px solid #f1f5f9;">
+            <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem;">
+                Are you a guest?
+                <a href="{% url 'customer_login' %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Guest Login</a>
+            </p>
+            <a href="{% url 'home' %}" class="text-muted small text-decoration-none"><i class="bi bi-arrow-left"></i> Back to Homepage</a>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script>
+function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    icon.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+</script>
+</body>
+</html>

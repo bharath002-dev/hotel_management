@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — Hotel Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+</head>
+<body>
+
+<!-- Left Panel -->
+<div class="left-panel">
+    <a href="/" class="brand-logo">
+        <div class="brand-icon">H</div> Hotel Premium
+    </a>
+
+    <div class="left-content">
+        <h1>Join <span>Hotel Premium</span> Today</h1>
+        <p>Create your account and unlock a world of luxury bookings, exclusive deals, and seamless stays.</p>
+
+        <ul class="perks-list">
+            <li>
+                <div class="perk-icon"><i class="bi bi-calendar-check"></i></div>
+                Instant room booking & confirmation
+            </li>
+            <li>
+                <div class="perk-icon"><i class="bi bi-key"></i></div>
+                Digital room access key on arrival
+            </li>
+            <li>
+                <div class="perk-icon"><i class="bi bi-clock-history"></i></div>
+                Full booking history & management
+            </li>
+            <li>
+                <div class="perk-icon"><i class="bi bi-shield-check"></i></div>
+                Secure payments & data protection
+            </li>
+            <li>
+                <div class="perk-icon"><i class="bi bi-stars"></i></div>
+                Member-only exclusive rates
+            </li>
+        </ul>
+    </div>
+
+    <div style="font-size: 0.75rem; color: rgba(255,255,255,0.3);">&copy; 2026 Hotel Premium. All rights reserved.</div>
+</div>
+
+<!-- Right Panel -->
+<div class="right-panel">
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Create Account</h2>
+                <p>Fill in your details to get started</p>
+            </div>
+
+            <form method="POST" novalidate id="signupForm">
+                {% csrf_token %}
+                {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+                {% endif %}
+
+                <!-- Full Name -->
+                <div class="fl-group">
+                    <input type="text" id="name" name="name"
+                        class="fl-input {% if form.name.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        value="{{ form.name.value|default:'' }}"
+                        autocomplete="name" required>
+                    <label class="fl-label" for="name">Full Name</label>
+                    {% if form.name.errors %}<div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.name.errors.0 }}</div>{% endif %}
+                    <div id="nameValidMsg" class="invalid-msg" style="display:none;"><i class="bi bi-exclamation-circle"></i>Full Name must only contain letters</div>
+                </div>
+
+                <!-- Email -->
+                <div class="fl-group">
+                    <input type="email" id="email" name="email"
+                        class="fl-input {% if form.email.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        value="{{ form.email.value|default:'' }}"
+                        autocomplete="email" required>
+                    <label class="fl-label" for="email">Email Address</label>
+                    {% if form.email.errors %}<div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.email.errors.0 }}</div>{% endif %}
+                    <div id="emailValidMsg" class="invalid-msg" style="display:none;"><i class="bi bi-exclamation-circle"></i>Please enter a valid email address</div>
+                </div>
+
+                <!-- Phone -->
+                <div class="fl-group">
+                    <input type="text" id="phone" name="phone"
+                        class="fl-input {% if form.phone.errors %}is-invalid{% endif %}"
+                        placeholder=" "
+                        value="{{ form.phone.value|default:'' }}"
+                        autocomplete="tel" pattern="[0-9]{10}" maxlength="10">
+                    <label class="fl-label" for="phone">Phone Number (10 digits)</label>
+                    {% if form.phone.errors %}<div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.phone.errors.0 }}</div>{% endif %}
+                </div>
+
+                <!-- Password -->
+                <div class="fl-group">
+                    <div class="pw-wrapper">
+                        <input type="password" id="password" name="password"
+                            class="fl-input {% if form.password.errors %}is-invalid{% endif %}"
+                            placeholder=" "
+                            autocomplete="new-password" required>
+                        <label class="fl-label" for="password">Password</label>
+                        <button type="button" class="pw-toggle" onclick="togglePw('password', this)"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <!-- Password Strength Meter -->
+                    <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
+                    <div class="pw-strength-text" id="pwStrengthText" style="color: #94a3b8;"></div>
+                    {% if form.password.errors %}<div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.password.errors.0 }}</div>{% endif %}
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="fl-group">
+                    <div class="pw-wrapper">
+                        <input type="password" id="confirm_password" name="confirm_password"
+                            class="fl-input {% if form.confirm_password.errors %}is-invalid{% endif %}"
+                            placeholder=" "
+                            autocomplete="new-password" required>
+                        <label class="fl-label" for="confirm_password">Confirm Password</label>
+                        <button type="button" class="pw-toggle" onclick="togglePw('confirm_password', this)"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <div id="pwMatchMsg" class="invalid-msg" style="display:none;"><i class="bi bi-exclamation-circle"></i>Passwords do not match</div>
+                    {% if form.confirm_password.errors %}<div class="invalid-msg"><i class="bi bi-exclamation-circle"></i>{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                </div>
+
+                <button type="submit" class="hp-btn-primary mt-1" id="submitBtn">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Create My Account
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.25rem; font-size: 0.8125rem; color: #64748b;">
+                Already have an account?
+                <a href="{% url 'customer_login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign in instead</a>
+            </div>
+        </div>
+
+        <div class="text-center mt-2">
+            <a href="/" style="font-size: 0.8125rem; color: #94a3b8; text-decoration: none;">
+                <i class="bi bi-arrow-left me-1"></i>Back to Homepage
+            </a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    icon.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+// Password strength
+const pwInput = document.getElementById('password');
+const fill = document.getElementById('pwStrengthFill');
+const text = document.getElementById('pwStrengthText');
+
+pwInput.addEventListener('input', function() {
+    const val = this.value;
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const levels = [
+        { pct: '0%',   color: '#f1f5f9', label: '', labelColor: '#94a3b8' },
+        { pct: '25%',  color: '#ef4444', label: 'Very weak',          labelColor: '#ef4444' },
+        { pct: '50%',  color: '#f59e0b', label: 'Could be stronger',  labelColor: '#f59e0b' },
+        { pct: '75%',  color: '#3b82f6', label: 'Good password',       labelColor: '#3b82f6' },
+        { pct: '100%', color: '#10b981', label: 'Strong password ✓',   labelColor: '#10b981' },
+    ];
+    const l = val.length === 0 ? levels[0] : levels[score];
+    fill.style.width = l.pct;
+    fill.style.background = l.color;
+    text.textContent = l.label;
+    text.style.color = l.labelColor;
+});
+
+// Password match check
+const confirmInput = document.getElementById('confirm_password');
+const matchMsg = document.getElementById('pwMatchMsg');
+confirmInput.addEventListener('input', function() {
+    if (this.value && this.value !== pwInput.value) {
+        this.classList.add('is-invalid');
+        matchMsg.style.display = 'flex';
+    } else {
+        this.classList.remove('is-invalid');
+        matchMsg.style.display = 'none';
+    }
+});
+
+// Name validation (only letters and spaces)
+const nameInput = document.getElementById('name');
+const nameMsg = document.getElementById('nameValidMsg');
+nameInput.addEventListener('input', function() {
+    const valid = /^[A-Za-z\s]*$/.test(this.value);
+    if (this.value && !valid) {
+        this.classList.add('is-invalid');
+        nameMsg.style.display = 'flex';
+    } else {
+        this.classList.remove('is-invalid');
+        nameMsg.style.display = 'none';
+    }
+});
+
+// Email validation
+const emailInput = document.getElementById('email');
+const emailMsg = document.getElementById('emailValidMsg');
+emailInput.addEventListener('input', function() {
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value);
+    if (this.value && !valid) {
+        this.classList.add('is-invalid');
+        emailMsg.style.display = 'flex';
+    } else {
+        this.classList.remove('is-invalid');
+        emailMsg.style.display = 'none';
+    }
+});
+</script>
+</body>
+</html>

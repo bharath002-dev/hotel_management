@@ -1,0 +1,265 @@
+{% extends "customer/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}My Reservations — Hotel Premium{% endblock %}
+
+{% block db_extra_styles %}
+.booking-card-premium {
+    background: #fff;
+    border: 1px solid var(--hp-border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.25s ease;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+}
+.booking-card-premium:hover {
+    box-shadow: var(--hp-shadow-md);
+    border-color: rgba(212, 175, 55, 0.2);
+}
+.booking-card-header-premium {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f8fafc;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.booking-card-body-premium { padding: 1.5rem; }
+.booking-card-footer-premium { padding: 1rem 1.5rem; background: #f8fafc; border-top: 1px solid #f1f5f9; }
+
+.booking-timeline-premium {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.timeline-point-premium {
+    text-align: center;
+}
+.timeline-point-premium .date-premium {
+    font-weight: 700; color: #0F172A; font-size: 0.95rem;
+}
+.timeline-point-premium .label-premium {
+    font-size: 0.68rem; text-transform: uppercase;
+    letter-spacing: 0.5px; color: #94a3b8; font-weight: 600;
+}
+.timeline-line-premium {
+    flex: 1; height: 2px; background: linear-gradient(90deg, var(--hp-accent), rgba(201,168,76,0.3));
+    min-width: 40px; border-radius: 1px;
+}
+.access-key-premium {
+    font-family: 'JetBrains Mono', monospace;
+    background: #1a1a2e;
+    color: var(--hp-accent);
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border: 1px solid rgba(201,168,76,0.2);
+    display: inline-block;
+}
+.extend-modal .modal-content {
+    border: none; border-radius: 24px;
+}
+.table-premium-wrapper {
+    background: #fff; border: 1px solid var(--hp-border);
+    border-radius: 20px; overflow: hidden;
+}
+.table-premium th {
+    background: #f8fafc; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.75px;
+    color: #94a3b8; font-weight: 700;
+    padding: 0.875rem 1.25rem; border: none;
+}
+.table-premium td {
+    padding: 1rem 1.25rem; font-size: 0.875rem;
+    border-bottom: 1px solid #f8fafc; vertical-align: middle;
+}
+{% endblock %}
+
+{% block db_content %}
+<div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h2 style="font-family: 'Playfair Display', serif; font-weight: 700; color: #0F172A;">My Reservations</h2>
+        <p class="text-muted small">Manage stays, view access keys, and extend or cancel bookings.</p>
+    </div>
+    <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-sm">
+        <i class="bi bi-search me-1"></i> Book a Room
+    </a>
+</div>
+
+<!-- ── CURRENT AND UPCOMING RESERVATIONS ── -->
+<div class="mb-5">
+    <h4 style="font-family: 'Playfair Display', serif; color: #0F172A; font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem;">
+        <i class="bi bi-bookmark-check me-2 text-warning"></i> Active & Upcoming Reservations
+    </h4>
+
+    {% for booking in active_bookings %}
+    <div class="booking-card-premium">
+        <div class="booking-card-header-premium">
+            <div class="d-flex align-items-center gap-3">
+                <div style="width: 44px; height: 44px; background: rgba(212, 175, 55, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: #D4AF37;">
+                    <i class="bi bi-door-open"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 700; color: #0F172A;">Suite Room {{ booking.room.room_number }}</div>
+                    <div style="font-size: 0.75rem; color: #94a3b8;">Booking ID #{{ booking.id }}</div>
+                </div>
+            </div>
+            {% if booking.status == 'Reserved' %}
+                <span class="status-chip status-Reserved">Upcoming</span>
+            {% else %}
+                <span class="status-chip status-Allocated">Current Stay</span>
+            {% endif %}
+        </div>
+
+        <div class="booking-card-body-premium">
+            <!-- Timeline -->
+            <div class="booking-timeline-premium mb-4">
+                <div class="timeline-point-premium">
+                    <div class="label-premium">Check-in</div>
+                    <div class="date-premium">{{ booking.check_in_date|date:"M d, Y" }}</div>
+                    <div style="font-size: 0.75rem; color: #94a3b8;">{{ booking.check_in_date|date:"P" }}</div>
+                </div>
+                <div class="timeline-line-premium"></div>
+                <div class="timeline-point-premium">
+                    <div class="label-premium">{{ booking.day }} night{% if booking.day != 1 %}s{% endif %}</div>
+                    <div style="font-size: 0.7rem; color: #D4AF37; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Duration</div>
+                </div>
+                <div class="timeline-line-premium"></div>
+                <div class="timeline-point-premium">
+                    <div class="label-premium">Check-out</div>
+                    <div class="date-premium">{{ booking.check_out_date|date:"M d, Y" }}</div>
+                    <div style="font-size: 0.75rem; color: #94a3b8;">{{ booking.check_out_date|date:"P" }}</div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div style="background: #f8fafc; border-radius: 12px; padding: 1rem;">
+                        <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 0.25rem;">Total Amount Paid</div>
+                        <div style="font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: #10B981;">₹{{ booking.paid_amount }}</div>
+                    </div>
+                </div>
+                {% if booking.access_key %}
+                <div class="col-sm-6">
+                    <div style="background: #f8fafc; border-radius: 12px; padding: 1rem;">
+                        <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 0.5rem;">Digital Room Key</div>
+                        <span class="access-key-premium">{{ booking.access_key }}</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="booking-card-footer-premium d-flex gap-2 flex-wrap justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+                <button class="btn hp-btn hp-btn-outline-gold hp-btn-sm" data-bs-toggle="modal" data-bs-target="#extendModal{{ booking.id }}">
+                    <i class="bi bi-calendar-plus me-1"></i> Extend Stay
+                </button>
+                <a href="{% url 'room_detail' booking.room.id %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3" style="font-weight: 600; font-size: 0.8rem;">
+                    <i class="bi bi-eye me-1"></i> View Suite
+                </a>
+            </div>
+            {% if booking.status == 'Reserved' %}
+            <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3" style="font-weight: 600; font-size: 0.8rem;" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                <i class="bi bi-x-circle me-1"></i> Cancel Reservation
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Extend Stay Modal -->
+    <div class="modal fade extend-modal" id="extendModal{{ booking.id }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" style="font-family: 'Playfair Display', serif; color: #0F172A;">
+                        <i class="bi bi-calendar-plus me-2" style="color: #D4AF37;"></i> Extend stay
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <div style="background: #f8fafc; border-radius: 12px; padding: 1rem; margin-bottom: 1.25rem; font-size: 0.875rem; color: #64748b;">
+                        <strong style="color: #0F172A;">Room {{ booking.room.room_number }}</strong> · Current checkout:
+                        <strong>{{ booking.check_out_date|date:"M d, Y" }}</strong>
+                    </div>
+                    <form method="POST" action="{% url 'extend_booking' booking.id %}">
+                        {% csrf_token %}
+                        <label style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; margin-bottom: 0.5rem; display: block;">New Check-out Date</label>
+                        <input type="datetime-local" name="new_checkout_date" class="hp-form-control" style="margin-bottom: 1.25rem;" required>
+                        <button type="submit" class="btn w-100 hp-btn hp-btn-gold hp-btn-md justify-content-center">
+                            <i class="bi bi-check-circle me-1"></i> Confirm Stay Extension
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% empty %}
+    <div style="text-align: center; padding: 4rem 2rem; background: #fff; border: 1px dashed #e2e8f0; border-radius: 24px;">
+        <div style="width: 72px; height: 72px; background: #f8fafc; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #cbd5e1; margin: 0 auto 1rem;">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+        <h5 style="color: #0F172A; font-family: 'Playfair Display', serif; font-weight: 700;">No Stays Found</h5>
+        <p style="color: #94a3b8; font-size: 0.875rem; max-width: 300px; margin: 0 auto 1.5rem;">You don't have any active stays or upcoming reservations. Begin booking your next trip.</p>
+        <a href="{% url 'room_list' %}" class="btn hp-btn hp-btn-gold hp-btn-sm">
+            <i class="bi bi-search me-1"></i> Search Available Rooms
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ── RESERVATION HISTORY ── -->
+{% if past_bookings %}
+<div>
+    <h4 style="font-family: 'Playfair Display', serif; color: #0F172A; font-size: 1.25rem; font-weight: 700; margin-bottom: 1.25rem;">
+        <i class="bi bi-archive me-2 text-primary"></i> Stay History
+    </h4>
+    <div class="table-premium-wrapper">
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle table-premium">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Room Number</th>
+                        <th>Dates</th>
+                        <th>Amount Paid</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in past_bookings %}
+                    <tr>
+                        <td style="font-weight: 600; color: #0F172A;">#{{ booking.id }}</td>
+                        <td>
+                            <span style="font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.65rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #0F172A;">
+                                RM {{ booking.room.room_number }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.8125rem; color: #64748b;">
+                                {{ booking.check_in_date|date:"M d" }} → {{ booking.check_out_date|date:"M d, Y" }}
+                            </div>
+                        </td>
+                        <td style="font-weight: 600; color: #0F172A;">₹{{ booking.paid_amount }}</td>
+                        <td>
+                            {% if booking.status == 'Completed' %}
+                                <span class="status-chip status-Completed">Completed</span>
+                            {% else %}
+                                <span class="status-chip status-Cancelled">Cancelled</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
